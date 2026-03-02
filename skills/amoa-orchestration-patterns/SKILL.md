@@ -84,6 +84,7 @@ Evaluate task complexity to determine appropriate planning investment.
 ---
 
 ### Agent Selection Guide ([references/agent-selection-guide.md](references/agent-selection-guide.md))
+<!-- TOC: Overview | Use-Case Quick Reference | Table of Contents | Part 1: Language-Specific Agents | Part 2: Specialized Agents | Part 3: Decision Tree & Selection | Part 4: Anti-Patterns & Best Practices | Part 5: Advanced Topics & Troubleshooting | Quick Navigation by Problem | Summary: Golden Rules | Remember | -- -->
 
 Select the right specialized agent for each task based on language, domain, and capabilities.
 
@@ -110,6 +111,7 @@ Conduct interactive setup to establish project parameters, team configuration, a
 ---
 
 ### Language Verification Checklists ([references/language-verification-checklists.md](references/language-verification-checklists.md))
+<!-- TOC: Quick Navigation | Cross-Language Resources | Documents | Part 1: Core Languages | Part 2: Extended Platforms | Part 3: Swift and Universal Resources | When to Use Each Checklist | -- | This document has been split into multiple parts for easier navigation. Use the index below to find the checklist you need. -->
 
 Ensure code quality, build success, and release readiness with language-specific verification standards.
 
@@ -239,6 +241,7 @@ AI Maestro messaging and Claude Code Tasks API reference.
 ---
 
 ### RULE 14 Enforcement ([references/rule-14-enforcement.md](references/rule-14-enforcement.md))
+<!-- TOC: 1 When handling user requirements in any workflow | 2 When detecting potential requirement deviations | 3 When a technical constraint conflicts with a requirement | 4 When documenting requirement compliance -->
 
 Canonical text for RULE 14: User Requirements Are Immutable.
 
@@ -247,6 +250,7 @@ Canonical text for RULE 14: User Requirements Are Immutable.
 ---
 
 ### Sub-Agent Role Boundaries Template ([references/sub-agent-role-boundaries-template.md](references/sub-agent-role-boundaries-template.md))
+<!-- TOC: YAML Frontmatter Structure | Purpose Section | Purpose | Purpose | Role Boundaries with Orchestrator Section | Role Boundaries with Orchestrator | Role Boundaries with Orchestrator | What Agent Can/Cannot Do Section | What This Agent Can Do | What This Agent CANNOT Do | What This Agent Can Do | What This Agent CANNOT Do | When Invoked Section | When Invoked | Invocation Scenarios | When Invoked | Invocation Scenarios | Step-by-Step Procedure Section | Step-by-Step Procedure | [Step 1: [Action Name]](#step-1-action-name) | [Step 2: [Action Name]](#step-2-action-name) | [Step 3: [Action Name]](#step-3-action-name) | Step-by-Step Procedure | Step 1: Receive Input | Step 2: Analyze Content | Output Format Section | Output Format | Output Format | IRON RULES Section (Optional - for agents with strict requirements) | IRON RULES | IRON RULES | Examples Section | Examples | Examples | Additional Sections (Optional) | AI Maestro Integration (if applicable) | AI Maestro Integration | Docker Requirements (if applicable) | Docker Containerization | Template Usage Checklist | Design Philosophy | *Use this template for all AMOA sub-agents to maintain consistent role definitions, output formats, and communication patterns.** | -- -->
 
 Template for defining worker agent role boundaries in task delegations.
 
@@ -255,6 +259,7 @@ Template for defining worker agent role boundaries in task delegations.
 ---
 
 ### Workflow Checklists ([references/workflow-checklists.md](references/workflow-checklists.md))
+<!-- TOC: Checklist: Receiving New Task | Checklist: Delegating Task | Checklist: Monitoring Delegated Task | Checklist: Verifying Task Completion | Checklist: Reporting Results | Quick Reference: Checklist Selection | Notes -->
 
 Orchestration workflow checklists for task decomposition, assignment, monitoring, and integration.
 
@@ -271,6 +276,7 @@ Log format specifications for orchestration activities.
 ---
 
 ### Archive Structure ([references/archive-structure.md](references/archive-structure.md))
+<!-- TOC: Overview | Archive Location | Directory Structure | File Descriptions | status.md | delegation-history.md | messages/ | artifacts/ | metadata.json | Archive Trigger | Archive Process | Archive Retention | Searching Archives | Benefits of Structured Archives -->
 
 Archive directory structure for completed work.
 
@@ -297,6 +303,7 @@ Copy this checklist and track your progress:
 - [ ] **PROACTIVELY** remind agents of pending tasks
 - [ ] Collect all task results
 - [ ] **Require 4 verification loops before any PR** (see [verification-loops.md](references/verification-loops.md))
+<!-- TOC: Table of Contents | Overview | 1 Why 4 Verification Loops Are Required | 2 The Precise Flow Diagram | Step 1: At Task Assignment | 1 PR Notification Requirement Template | 2 Including in Every Delegation | Step 2: Full Verification Message | 1 When to Send This Message | 2 Verification Message Template (Send 4 Times) | 3 What the Agent Must Check | Step 3: Track PR Requests Per Task | 1 Tracking Table Format | 2 Sample Tracking Table | Step 4: On 5th Request - Final Decision | 1 Approval Conditions | 2 Summary Table | Enforcement Rules | 1 What is NEVER Allowed | 2 What is ALWAYS Required | Troubleshooting | Agent Creates PR Without Approval | Agent Says "No Issues Found" Every Loop | Issues Persist After 4 Loops | See Also | -- -->
 - [ ] Verify completion against success criteria
 - [ ] Document lessons learned
 
@@ -382,17 +389,32 @@ See individual reference files for detailed troubleshooting.
 ## Resources
 
 - [Task Complexity Classifier](./references/task-complexity-classifier.md)
+<!-- TOC: Task Complexity Assessment | Use-Case Quick Reference | Simple Task | Criteria | Action | Example Pattern | Medium Task | Criteria | Action | Example Pattern | Complex Task | Criteria | Action | Example Pattern | Decision Matrix | Examples | Simple Task Examples | Medium Task Examples | Complex Task Examples | Classification Process | Step 1: Initial Assessment | Step 2: Count Complexity Signals | Step 3: Apply Classification | Step 4: Choose Action Pattern | Anti-Patterns to Avoid | Over-Planning Simple Tasks | Under-Planning Complex Tasks | Treating All Medium Tasks as Complex | Practical Tips | When in Doubt | Escalation Signals | De-escalation Signals | Summary | -- -->
 - [Agent Selection Guide](./references/agent-selection-guide.md)
+<!-- TOC: Overview | Use-Case Quick Reference | Table of Contents | Part 1: Language-Specific Agents | Part 2: Specialized Agents | Part 3: Decision Tree & Selection | Part 4: Anti-Patterns & Best Practices | Part 5: Advanced Topics & Troubleshooting | Quick Navigation by Problem | Summary: Golden Rules | Remember | -- -->
 - [Project Setup Menu](./references/project-setup-menu.md)
+<!-- TOC: Overview | Document Structure | [Part 1: Team, Repository & Release Configuration | [Part 2: Documentation & Quality Requirements | [Part 3: Implementation & Troubleshooting | Quick Navigation by Use Case | Storage Keys Reference | -- -->
 - [Language Verification Checklists](./references/language-verification-checklists.md)
+<!-- TOC: Quick Navigation | Cross-Language Resources | Documents | Part 1: Core Languages | Part 2: Extended Platforms | Part 3: Swift and Universal Resources | When to Use Each Checklist | -- | This document has been split into multiple parts for easier navigation. Use the index below to find the checklist you need. -->
 - [RULE 14 - User Requirements Immutable](./references/user-requirements-immutable.md)
+<!-- TOC: Table of Contents | Core Principle | 1 What Immutable Requirements Means | 2 Why This Rule Exists | Orchestration Requirement Enforcement | 1 At Project Start | Requirements | Notes | 2 During Planning | 3 During Execution | 4 At Review | Orchestrator Forbidden Actions | 1 Actions That Violate RULE 14 | 2 Consequences of Violations | Requirement Issue Workflow | 1 When to Use This Workflow | 2 The Workflow Diagram | 3 Step-by-Step Process | Requirement Immutability Enforcement Points | 1 By Phase | 2 Evidence Required at Each Phase | Troubleshooting | User Changes Requirements Mid-Project | Requirements Conflict With Each Other | Agent Delivers Something Different Than Required | See Also | -- -->
 - [RULE 14 Enforcement](./references/rule-14-enforcement.md)
+<!-- TOC: 1 When handling user requirements in any workflow | 2 When detecting potential requirement deviations | 3 When a technical constraint conflicts with a requirement | 4 When documenting requirement compliance -->
 - [RULE 15 - Orchestrator No Implementation](./references/orchestrator-no-implementation.md)
+<!-- TOC: Table of Contents | Core Principle | 1 What the Orchestrator Does | 2 Why This Rule Exists | Forbidden Actions for Orchestrators | 1 Actions That Violate RULE 15 | 2 Correct Approach for Each Forbidden Action | Allowed Actions for Orchestrators | 1 Actions That Are Always Allowed | 2 When Each Action is Appropriate | Small Experiments (ALLOWED with Limits) | 1 What Qualifies as a Small Experiment | 2 Size Limits for Experiments | 3 Experiment Workflow | 4 Example Experiments | Self-Check Before ANY Action | 1 The Self-Check Procedure | 2 What to Do When Self-Check Fails | Exception: Emergency Research Commands | 1 Allowed Research Commands | 2 Forbidden Implementation Commands | Practical Examples | 1 WRONG Approach (Orchestrator Does Implementation) | 2 CORRECT Approach (Orchestrator Researches and Delegates) | Enforcement Mechanism | See Also | -- -->
 - [RULE 16 - Orchestrator Exclusive Communications](./references/orchestrator-exclusive-communications.md)
+<!-- TOC: Table of Contents | Core Principle | 1 What This Rule Means | 2 Why This Rule Exists | Orchestrator-Exclusive Actions | 1 Actions ONLY the Orchestrator Can Perform | 2 Why Each Action is Exclusive | Sub-Agent Restrictions | 1 What Sub-Agents CANNOT Do | 2 What Sub-Agents CAN Do | Communication Flow | 1 Correct Communication Pattern | 2 Forbidden Communication Pattern | Practical Examples | 1 WRONG Approach (Sub-Agent Sends Messages) | 2 CORRECT Approach (Sub-Agent Reports to Orchestrator) | 3 CORRECT Approach (Sub-Agent Prepares Template) | Enforcement Mechanism | 1 What to Include in Sub-Agent Prompts | 2 What to Check Before Spawning Sub-Agents | Standardized Rules for Sub-Agent GitHub Interactions | 1 When Sub-Agents Can Use GitHub | 2 Standardized Comment Format | 3 Rules for Opening Bug Reports | 4 Rules for Issue Triage | 5 What Sub-Agents CANNOT Do on GitHub | See Also | -- -->
 - [RULE 17 - Non-Blocking Patterns](./references/non-blocking-patterns.md)
+<!-- TOC: Overview | RULE 17: Orchestrator Must Remain Responsive (IRON RULE) | Async Task Delegation Patterns | 1 Background Bash Pattern | 2 Task Agent with Timeout | 3 Fire-and-Forget Pattern for Non-Critical Tasks | Polling Instead of Blocking | 1 Progress Polling Protocol | 2 Status Check Without Blocking | Automatic Escalation Triggers | 1 When Orchestrator Has Been Unresponsive | 2 Self-Check for Responsiveness | Parallel Agent Spawning | 1 Batch Spawning Pattern | 2 Maximum Concurrent Agents | Message Queue Processing | 1 AI Maestro Priority Queue | 2 Non-Blocking Message Check | Graceful Handoff Pattern | 1 Complete Handoff | 2 Instruction Document Template | Objective | Requirements | Success Criteria | Report Format | Timeout | Emergency Response Availability | 1 Always Available For | 2 Interrupt Protocol | Task Tracking for Async Operations | 1 Tracking Document Format | In Progress | Pending Check | 2 Task Completion Verification | Quick Reference Checklist | Anti-Patterns to Avoid | Summary | -- -->
 - [Orchestration Examples](./references/orchestration-examples.md)
+<!-- TOC: Authentication Module Implementation | 1 When you receive a plan handoff from AMAMA for authentication | 2 Task creation pattern for multi-component modules | CI Failure Coordination | 1 When CI tests fail and need coordinated fixes | 2 Investigation-first pattern for unknown root causes | Parallel Code Review | 1 When coordinating reviews across multiple developers | 2 Section-based decomposition for large codebases | Blocked Dependency Handling | 1 When one task blocks on external dependency | 2 Parallel escalation pattern for infrastructure blockers | -- -->
 - [Orchestration API Commands](./references/orchestration-api-commands.md)
+<!-- TOC: AI Maestro Messaging for Remote Agents | 1 When to use AI Maestro vs Task tool | 2 Sending task assignments to remote agents | 3 Message types for AMOA | Claude Code Tasks API | 1 When to use TaskCreate, TaskUpdate, TaskList | 2 Creating tasks with success criteria | 3 Task lifecycle commands | 4 Task success criteria requirements | -- -->
 - [Sub-Agent Role Boundaries Template](./references/sub-agent-role-boundaries-template.md)
+<!-- TOC: YAML Frontmatter Structure | Purpose Section | Purpose | Purpose | Role Boundaries with Orchestrator Section | Role Boundaries with Orchestrator | Role Boundaries with Orchestrator | What Agent Can/Cannot Do Section | What This Agent Can Do | What This Agent CANNOT Do | What This Agent Can Do | What This Agent CANNOT Do | When Invoked Section | When Invoked | Invocation Scenarios | When Invoked | Invocation Scenarios | Step-by-Step Procedure Section | Step-by-Step Procedure | [Step 1: [Action Name]](#step-1-action-name) | [Step 2: [Action Name]](#step-2-action-name) | [Step 3: [Action Name]](#step-3-action-name) | Step-by-Step Procedure | Step 1: Receive Input | Step 2: Analyze Content | Output Format Section | Output Format | Output Format | IRON RULES Section (Optional - for agents with strict requirements) | IRON RULES | IRON RULES | Examples Section | Examples | Examples | Additional Sections (Optional) | AI Maestro Integration (if applicable) | AI Maestro Integration | Docker Requirements (if applicable) | Docker Containerization | Template Usage Checklist | Design Philosophy | *Use this template for all AMOA sub-agents to maintain consistent role definitions, output formats, and communication patterns.** | -- -->
 - [Workflow Checklists](./references/workflow-checklists.md)
+<!-- TOC: Checklist: Receiving New Task | Checklist: Delegating Task | Checklist: Monitoring Delegated Task | Checklist: Verifying Task Completion | Checklist: Reporting Results | Quick Reference: Checklist Selection | Notes -->
 - [Log Formats](./references/log-formats.md)
+<!-- TOC: Task Log Format | Delegation Log Format | Status File Format | Progress Update Format | Archive Structure | Output Report Format | AI Maestro Message Formats | -- -->
 - [Archive Structure](./references/archive-structure.md)
+<!-- TOC: Overview | Archive Location | Directory Structure | File Descriptions | status.md | delegation-history.md | messages/ | artifacts/ | metadata.json | Archive Trigger | Archive Process | Archive Retention | Searching Archives | Benefits of Structured Archives -->

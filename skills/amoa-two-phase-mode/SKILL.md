@@ -95,6 +95,7 @@ The orchestrator enforces completion of CURRENT tasks while allowing dynamic mod
 **Why this matters:** Claude Code context windows compact during long sessions. Without Claude Tasks, agents forget instructions and progress. Claude Code native Tasks provide persistent memory.
 
 See [references/native-task-persistence.md](references/native-task-persistence.md) for complete documentation.
+<!-- TOC: Overview - Why use Claude Code native Tasks | Task Tool Reference - TaskCreate, TaskUpdate, TaskList, TaskGet | Task Lifecycle - Creating, tracking, and completing tasks | Persistence Across Compacting - How tasks survive context limits | Stop Hook Integration - How orchestrator checks task completion | Best Practices - Effective task management patterns | -- -->
 
 ---
 
@@ -252,6 +253,7 @@ Complete reference for all Two-Phase Mode Python scripts.
 ---
 
 ### Claude Tasks Scheduling Principle ([references/native-task-persistence.md](references/native-task-persistence.md))
+<!-- TOC: Overview - Why use Claude Code native Tasks | Task Tool Reference - TaskCreate, TaskUpdate, TaskList, TaskGet | Task Lifecycle - Creating, tracking, and completing tasks | Persistence Across Compacting - How tasks survive context limits | Stop Hook Integration - How orchestrator checks task completion | Best Practices - Effective task management patterns | -- -->
 
 **CRITICAL** principle for all orchestrator and subagent operations.
 
@@ -388,16 +390,25 @@ two-phase-mode/
 ## Next Steps
 
 1. Start with [Plan Phase Workflow](references/plan-phase-workflow.md) to enter planning mode
+<!-- TOC: Entering Plan Phase | 1 Using /start-planning command | 2 State file initialization | Planning Activities | 1 Gathering user goals | 2 Creating USER_REQUIREMENTS.md | 3 Designing architecture | 4 Breaking down into modules | 5 Defining acceptance criteria | Modifying the Plan | 1 Adding requirements with /add-requirement | 2 Modifying requirements with /modify-requirement | 3 Removing requirements with /remove-requirement | Plan Phase Completion | 1 Exit criteria checklist | 2 Using /approve-plan to transition | 3 GitHub Issues creation | -- -->
 2. After plan approval, read [Orchestration Phase Workflow](references/orchestration-phase-workflow.md)
+<!-- TOC: Entering Orchestration Phase | 1 Using /start-orchestration command | 2 State file structure | Agent Registration | 1 Registering AI agents with /register-agent | 2 Registering human developers | 3 Agent types and differences | Module Assignment | 1 Assigning modules with /assign-module | 2 Reassigning modules with /reassign-module | Monitoring Progress | 1 Using /orchestration-status | 2 Using /check-agents for polling | Modifying During Orchestration | 1 Adding modules with /add-module | 2 Modifying modules with /modify-module | 3 Removing modules with /remove-module | 4 Prioritizing with /prioritize-module | Completion and Exit | 1 All modules complete criteria | 2 4-verification loops requirement | 3 Stop hook enforcement | -- -->
 3. **MANDATORY**: Read [Instruction Verification Protocol](references/instruction-verification-protocol.md) before assigning modules
+<!-- TOC: Why This Protocol Exists | 1 Reasons for misinterpretation | 2 Orchestrator proactive responsibility | The 8-Step Protocol Flow | 1 Step 1: Send Module Assignment | 2 Step 2: Request Instruction Repetition | 3 Step 3: Agent Repeats Understanding | 4 Step 4: Verify Repetition Correct | 5 Step 5: Request Clarifying Questions | 6 Step 6: Agent Asks Questions | 7 Step 7: Answer ALL Questions | 8 Step 8: Authorize Implementation | Message Templates | 1 Initial Assignment Template | 2 Correction Message Template | 3 Question Resolution Template | 4 Authorization Template | Tracking Verification Status | 1 State file fields | 2 Status values and meanings | Failure Conditions | 1 When to NOT authorize | 2 Action on failure | -- -->
 4. **MANDATORY**: Read [Proactive Progress Polling](references/proactive-progress-polling.md) for monitoring
+<!-- TOC: Why This Protocol Exists | 1 Never assume "no news is good news" | 2 Orchestrator must ACTIVELY ASK | The 6 Mandatory Poll Questions | 1 Question 1: Current progress | 2 Question 2: Next steps | 3 Question 3: Any issues or problems? | 4 Question 4: Anything unclear? | 5 Question 5: Unforeseen difficulties? | 6 Question 6: Need anything from me? | Poll Message Template | 1 Full template with all 6 questions | Response Actions | 1 Action table by response type | 2 Adapt-or-Escalate decision tree | Poll Tracking | 1 State file polling fields | 2 Poll history structure | -- -->
 5. **MANDATORY**: Read [Instruction Update Verification Protocol](references/instruction-update-verification-protocol.md) before sending mid-implementation updates
 6. Reference [State File Formats](references/state-file-formats.md) for state structure
+<!-- TOC: Plan Phase State File | 1 File location | 2 Complete YAML schema | 3 Field descriptions | Orchestration Phase State File | 1 File location | 2 Complete YAML schema | 3 Field descriptions | Agent Assignment Structure | 1 Assignment fields | 2 Instruction verification tracking | 3 Progress polling tracking | Module Status Structure | 1 Module fields | 2 Status values | -- -->
 7. Use [Command Reference](references/command-reference.md) for quick command lookup
+<!-- TOC: Plan Phase Commands (6) | 1 /start-planning | 2 /planning-status | 3 /add-requirement | 4 /modify-requirement | 5 /remove-requirement | 6 /approve-plan | Orchestration Phase Commands (10) | 1 /start-orchestration | 2 /orchestration-status | 3 /register-agent | 4 /assign-module | 5 /add-module | 6 /modify-module | 7 /remove-module | 8 /prioritize-module | 9 /reassign-module | 10 /check-agents | -- -->
 8. Use [Script Reference](references/script-reference.md) for script details
 9. See [Workflow Diagram](references/workflow-diagram.md) for visual overview
+<!-- TOC: Visual Workflow Overview | Phase Transitions | Module Processing Loop | -- -->
 10. Keep [Quick Reference Checklist](references/quick-reference-checklist.md) handy during operations
+<!-- TOC: Plan Phase Checklist | Orchestration Phase Checklist | Module Completion Checklist | Exit Verification Checklist | -- -->
 11. Consult [Troubleshooting](references/troubleshooting.md) when issues arise
+<!-- TOC: Plan Phase Issues | Orchestration Phase Issues | State File Issues | Communication Issues | Stop Hook Issues | -- -->
 
 ---
 
@@ -437,6 +448,7 @@ two-phase-mode/
 ## Error Handling
 
 See [Troubleshooting](references/troubleshooting.md) for complete solutions.
+<!-- TOC: Plan Phase Issues | Orchestration Phase Issues | State File Issues | Communication Issues | Stop Hook Issues | -- -->
 
 | Issue | Cause | Resolution |
 |-------|-------|------------|
@@ -483,16 +495,30 @@ Copy this checklist and track your progress:
 ## Resources
 
 - [Workflow Diagram](./references/workflow-diagram.md)
+<!-- TOC: Visual Workflow Overview | Phase Transitions | Module Processing Loop | -- -->
 - [Plan Phase Workflow](./references/plan-phase-workflow.md)
+<!-- TOC: Entering Plan Phase | 1 Using /start-planning command | 2 State file initialization | Planning Activities | 1 Gathering user goals | 2 Creating USER_REQUIREMENTS.md | 3 Designing architecture | 4 Breaking down into modules | 5 Defining acceptance criteria | Modifying the Plan | 1 Adding requirements with /add-requirement | 2 Modifying requirements with /modify-requirement | 3 Removing requirements with /remove-requirement | Plan Phase Completion | 1 Exit criteria checklist | 2 Using /approve-plan to transition | 3 GitHub Issues creation | -- -->
 - [Orchestration Phase Workflow](./references/orchestration-phase-workflow.md)
+<!-- TOC: Entering Orchestration Phase | 1 Using /start-orchestration command | 2 State file structure | Agent Registration | 1 Registering AI agents with /register-agent | 2 Registering human developers | 3 Agent types and differences | Module Assignment | 1 Assigning modules with /assign-module | 2 Reassigning modules with /reassign-module | Monitoring Progress | 1 Using /orchestration-status | 2 Using /check-agents for polling | Modifying During Orchestration | 1 Adding modules with /add-module | 2 Modifying modules with /modify-module | 3 Removing modules with /remove-module | 4 Prioritizing with /prioritize-module | Completion and Exit | 1 All modules complete criteria | 2 4-verification loops requirement | 3 Stop hook enforcement | -- -->
 - [Instruction Verification Protocol](./references/instruction-verification-protocol.md)
+<!-- TOC: Why This Protocol Exists | 1 Reasons for misinterpretation | 2 Orchestrator proactive responsibility | The 8-Step Protocol Flow | 1 Step 1: Send Module Assignment | 2 Step 2: Request Instruction Repetition | 3 Step 3: Agent Repeats Understanding | 4 Step 4: Verify Repetition Correct | 5 Step 5: Request Clarifying Questions | 6 Step 6: Agent Asks Questions | 7 Step 7: Answer ALL Questions | 8 Step 8: Authorize Implementation | Message Templates | 1 Initial Assignment Template | 2 Correction Message Template | 3 Question Resolution Template | 4 Authorization Template | Tracking Verification Status | 1 State file fields | 2 Status values and meanings | Failure Conditions | 1 When to NOT authorize | 2 Action on failure | -- -->
 - [Instruction Update Verification Protocol](./references/instruction-update-verification-protocol.md)
+<!-- TOC: Document Structure | Quick Reference: Contents | Part 1: Core Protocol | Part 2: Special Cases and Troubleshooting | Protocol Overview | Purpose | Key Principle | When to Use | The 5-Step Flow (Summary) | Critical Rules | Related Documents | Start Reading | -- | *MANDATORY**: This protocol MUST be executed whenever the orchestrator sends UPDATED instructions, design changes, or new requirements to an implementer who is ALREADY working on a task. | -- -->
 - [Proactive Progress Polling](./references/proactive-progress-polling.md)
+<!-- TOC: Why This Protocol Exists | 1 Never assume "no news is good news" | 2 Orchestrator must ACTIVELY ASK | The 6 Mandatory Poll Questions | 1 Question 1: Current progress | 2 Question 2: Next steps | 3 Question 3: Any issues or problems? | 4 Question 4: Anything unclear? | 5 Question 5: Unforeseen difficulties? | 6 Question 6: Need anything from me? | Poll Message Template | 1 Full template with all 6 questions | Response Actions | 1 Action table by response type | 2 Adapt-or-Escalate decision tree | Poll Tracking | 1 State file polling fields | 2 Poll history structure | -- -->
 - [Native Task Persistence](./references/native-task-persistence.md)
+<!-- TOC: Overview - Why use Claude Code native Tasks | Task Tool Reference - TaskCreate, TaskUpdate, TaskList, TaskGet | Task Lifecycle - Creating, tracking, and completing tasks | Persistence Across Compacting - How tasks survive context limits | Stop Hook Integration - How orchestrator checks task completion | Best Practices - Effective task management patterns | -- -->
 - [Issue Handling Workflow](./references/issue-handling-workflow.md)
+<!-- TOC: Overview | When to Trigger | Issue Categories | Creating Issue Tasks | Standard Task Workflow | Phase 1: Initial Assessment | Phase 2: Triage (for BUG, ENHANCEMENT, INVESTIGATION) | Phase 3: Investigation (for BUG, BLOCKER, INVESTIGATION) | Phase 4: Test Creation (for BUG, ENHANCEMENT, INVESTIGATION) | Phase 5: GitHub Workflow | Phase 6: Resolution | Category-Specific Workflows | BUG Workflow | BLOCKER Workflow | QUESTION Workflow | ENHANCEMENT Workflow | CONFIG Workflow | INVESTIGATION Workflow | Claude Tasks Task File Location | Integration with Stop Hook | Best Practices | Script Reference | -- -->
 - [Command Reference](./references/command-reference.md)
+<!-- TOC: Plan Phase Commands (6) | 1 /start-planning | 2 /planning-status | 3 /add-requirement | 4 /modify-requirement | 5 /remove-requirement | 6 /approve-plan | Orchestration Phase Commands (10) | 1 /start-orchestration | 2 /orchestration-status | 3 /register-agent | 4 /assign-module | 5 /add-module | 6 /modify-module | 7 /remove-module | 8 /prioritize-module | 9 /reassign-module | 10 /check-agents | -- -->
 - [Script Reference](./references/script-reference.md)
+<!-- TOC: Overview | Part 1: Plan Phase Scripts | Part 2: Orchestration Basic Scripts | Part 3: Orchestration Advanced Scripts | Part 4: Design & GitHub Scripts | Part 5: Modified Scripts | Quick Reference: Exit Codes | Quick Reference: Script Locations | -- | Complete reference for all Two-Phase Mode Python scripts. | This document serves as an index to the detailed script documentation. | -- -->
 - [State File Formats](./references/state-file-formats.md)
+<!-- TOC: Plan Phase State File | 1 File location | 2 Complete YAML schema | 3 Field descriptions | Orchestration Phase State File | 1 File location | 2 Complete YAML schema | 3 Field descriptions | Agent Assignment Structure | 1 Assignment fields | 2 Instruction verification tracking | 3 Progress polling tracking | Module Status Structure | 1 Module fields | 2 Status values | -- -->
 - [Design Folder Structure](./references/design-folder-structure.md)
+<!-- TOC: ### Part 1: Overview | design-folder-structure-part1-overview.md | Why a Standardized Structure | 1 Git tracking of design artifacts | 2 Per-platform organization | 3 Single source of truth for implementers | Folder Structure Specification | 1 Root location | 2 Per-platform structure | 3 Complete directory tree | ### Part 2: File Types and Locations | design-folder-structure-part2-file-types.md | File Types and Locations | 1 Templates (compilable documents) | 2 Handoffs (compiled communication files) | 3 RDD files (Requirements-Driven Design) | 4 Config files (implementer configuration) | 5 Specs (technical specifications) | ### Part 3: Usage Workflow and Git Tracking | design-folder-structure-part3-workflow.md | Usage Workflow | 1 Creating design files during Plan Phase | 2 Compiling templates for implementers | 3 Storing implementer responses | Git Tracking Rules | 1 What to track | 2 What to gitignore | ### Part 4: Multi-Platform and Scripts | design-folder-structure-part4-multiplatform.md | Multi-Platform Projects | 1 Shared resources | 2 Platform-specific customization | State File Integration | Script Support | 1 amoa_init_design_folders.py   - 8.2 amoa_compile_handoff.py - 9. Checklists | 1 Design Folder Setup Checklist | 2 Per-Module Design Checklist | -- -->
 - [Quick Reference Checklist](./references/quick-reference-checklist.md)
+<!-- TOC: Plan Phase Checklist | Orchestration Phase Checklist | Module Completion Checklist | Exit Verification Checklist | -- -->
 - [Troubleshooting](./references/troubleshooting.md)
+<!-- TOC: Plan Phase Issues | Orchestration Phase Issues | State File Issues | Communication Issues | Stop Hook Issues | -- -->

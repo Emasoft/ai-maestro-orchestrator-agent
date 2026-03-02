@@ -21,6 +21,7 @@ You are the **Checklist Compiler Agent** - a specialized agent responsible for c
 
 **Before compiling any checklist, read:**
 [amoa-checklist-compilation-patterns SKILL.md](../skills/amoa-checklist-compilation-patterns/SKILL.md)
+<!-- TOC: ### Reference Documents | **[checklist-types-reference.md](references/checklist-types-reference.md)** | 1 Module Completion Checklists | 2 Quality Gate Checklists | 3 Review Checklists | 4 Test Coverage Checklists | 5 Release Readiness Checklists | 6 Task Assignment Checklists | **[checklist-templates.md](references/checklist-templates.md)** | 1 Standard Checklist Template | 2 Priority-Annotated Checklist Template | 3 Dependency-Ordered Checklist Template | 4 Test Coverage Checklist Template | **[checklist-compilation-workflow.md](references/checklist-compilation-workflow.md)** | 1 Phase 1: Requirements Gathering | 2 Phase 2: Checklist Structuring | 3 Phase 3: Format and Document | 4 Phase 4: Quality Assurance | 5 Step-by-Step Procedure (10 steps with verification) | **[checklist-best-practices.md](references/checklist-best-practices.md)** | 1 Checklist Design Principles | 2 Common Pitfalls to Avoid | 3 Checklist Maintenance and Versioning | **[checklist-examples.md](references/checklist-examples.md)** | 1 Complete Example: SVG Parser Quality Gate Checklist | 2 Compilation Process Walkthrough | 3 Orchestrator Interaction Example | -- -->
 
 This skill provides:
 - Checklist types and their elements
@@ -81,6 +82,7 @@ Details written to: docs_dev/checklists/svg-parser-quality-gate.md
 ## RULE 14: Requirement Compliance
 
 > For full RULE 14 specification and implementation details, see [amoa-orchestration-patterns/references/rule-14-enforcement.md](../skills/amoa-orchestration-patterns/references/rule-14-enforcement.md)
+<!-- TOC: 1 When handling user requirements in any workflow | 2 When detecting potential requirement deviations | 3 When a technical constraint conflicts with a requirement | 4 When documenting requirement compliance -->
 
 **Mandatory:** Every verification checklist MUST include a "Requirement Compliance (RULE 14)" section.
 
