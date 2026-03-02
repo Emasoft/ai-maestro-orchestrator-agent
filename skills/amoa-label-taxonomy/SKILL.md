@@ -295,8 +295,37 @@ gh issue edit 42 --remove-label "assign:implementer-1" --add-label "assign:imple
 ## Resources
 
 - **[label-categories-detailed.md](./references/label-categories-detailed.md)** - Full category definitions
+    - Assignment Labels (`assign:*`)
+    - Rules
+    - Assignment Authority
+    - Conflict Resolution
+    - Status Labels (`status:*`)
+    - Rules
+    - Status Workflow
+    - Priority Labels (`priority:*`)
+    - Rules
+    - Type Labels (`type:*`)
+    - Rules
+    - Component Labels (`component:*`)
+    - Rules
+    - Effort Labels (`effort:*`)
+    - Rules
+    - Platform Labels (`platform:*`)
+    - Rules
+    - Toolchain Labels (`toolchain:*`)
+    - Rules
+    - Review Labels (`review:*`)
+    - Rules
 - **[cli-commands.md](./references/cli-commands.md)** - Complete CLI reference
+    - Create Labels
+    - Query Labels
+    - Update Labels
+    - Validate Label Cardinality
 - **[examples.md](./references/examples.md)** - Usage examples
+    - Example 1: Assign Task to Agent
+    - Example 2: Update Status During Workflow
+    - Example 3: Query Issues by Multiple Labels
+    - Example 4: Validate Label Cardinality
 - **AGENT_OPERATIONS.md** - Core orchestrator workflow context
 - **amoa-messaging-templates** - Message templates using labels
 - **amoa-task-distribution** - Assignment workflow

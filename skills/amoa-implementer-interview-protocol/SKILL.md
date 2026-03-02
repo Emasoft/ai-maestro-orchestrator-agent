@@ -72,6 +72,11 @@ ORCHESTRATOR                           IMPLEMENTER
 ### 1.4 Escalation Paths and Messages
 
 **Full escalation templates**: [escalation-messages.md](./references/escalation-messages.md)
+    - Design Issues → Architect
+    - Immutable Requirement Issues → Manager → User
+    - PROCEED Message
+    - APPROVED Message
+    - REVISE Message
 - Design issue escalation to Architect
 - Immutable requirement escalation to Manager → User
 - PROCEED approval message
@@ -122,6 +127,16 @@ IMPLEMENTER                            ORCHESTRATOR
 ### 2.3 Post-Task Verification
 
 **Full post-task protocol**: [interview-templates.md](./references/interview-templates.md)
+    - Pre-Task Interview Questions
+    - Pre-Task Interview: {TASK_ID}
+    - Post-Task Interview Questions
+    - Post-Task Interview: {TASK_ID}
+    - Evaluating Pre-Task Responses
+    - Evaluating Post-Task Responses
+    - Decision Trees for Interview Evaluation
+    - Pre-Task Interview Evaluation Decision Tree
+    - Post-Task Interview Evaluation Decision Tree
+    - REVISE Cycle Escalation Decision Tree
 - Complete verification question template (5 areas)
 - Response evaluation table
 - APPROVED, REVISE, and escalation criteria
@@ -215,6 +230,16 @@ Copy this checklist and track your progress:
 1. Send task assignment message via AI Maestro using the `agent-messaging` skill
 2. Wait for implementer ACK (acknowledgment)
 3. Send pre-task interview questions using the `agent-messaging` skill ([interview-templates.md](./references/interview-templates.md))
+    - Pre-Task Interview Questions
+    - Pre-Task Interview: {TASK_ID}
+    - Post-Task Interview Questions
+    - Post-Task Interview: {TASK_ID}
+    - Evaluating Pre-Task Responses
+    - Evaluating Post-Task Responses
+    - Decision Trees for Interview Evaluation
+    - Pre-Task Interview Evaluation Decision Tree
+    - Post-Task Interview Evaluation Decision Tree
+    - REVISE Cycle Escalation Decision Tree
 4. Evaluate implementer's understanding summary
 5. Check for concerns about requirements, design, capability, or dependencies
 6. If design concerns exist, escalate to Architect (AMAA) ([escalation-messages.md](./references/escalation-messages.md))
@@ -227,6 +252,16 @@ Copy this checklist and track your progress:
 
 1. Receive implementer's completion report `[DONE]`
 2. Send post-task verification questions ([interview-templates.md](./references/interview-templates.md))
+    - Pre-Task Interview Questions
+    - Pre-Task Interview: {TASK_ID}
+    - Post-Task Interview Questions
+    - Post-Task Interview: {TASK_ID}
+    - Evaluating Pre-Task Responses
+    - Evaluating Post-Task Responses
+    - Decision Trees for Interview Evaluation
+    - Pre-Task Interview Evaluation Decision Tree
+    - Post-Task Interview Evaluation Decision Tree
+    - REVISE Cycle Escalation Decision Tree
 3. Verify ALL requirements checklist items completed
 4. Verify test evidence (tests written and passing)
 5. Check code quality (linting, formatting, no TODOs)
@@ -257,6 +292,15 @@ Copy this checklist and track your progress:
 ## Error Handling
 
 **Common errors and solutions**: [exception-handling.md](./references/exception-handling.md)
+    - Implementer Disagrees with Requirements
+    - Architect Recommends Design Change
+    - User Approves Requirement Change
+    - Implementer Never Acknowledges
+    - Implementer Misunderstands Task
+    - Implementer Has Design Concerns
+    - Implementer Reports Incomplete Work
+    - Tests Fail in Post-Task Interview
+    - Implementer Creates PR Before Approval
 
 | Error | Quick Solution |
 |-------|----------------|
@@ -290,9 +334,38 @@ Copy this checklist and track your progress:
 ## Resources
 
 - **[interview-templates.md](./references/interview-templates.md)** - Question templates, evaluation, and decision trees (Pre-Task, Post-Task, REVISE Cycle Escalation)
+    - Pre-Task Interview Questions
+    - Pre-Task Interview: {TASK_ID}
+    - Post-Task Interview Questions
+    - Post-Task Interview: {TASK_ID}
+    - Evaluating Pre-Task Responses
+    - Evaluating Post-Task Responses
+    - Decision Trees for Interview Evaluation
+    - Pre-Task Interview Evaluation Decision Tree
+    - Post-Task Interview Evaluation Decision Tree
+    - REVISE Cycle Escalation Decision Tree
 - **[escalation-messages.md](./references/escalation-messages.md)** - Escalation and approval messages, escalation path selection decision tree, AMAA/AMAMA response templates
+    - Design Issues → Architect
+    - Immutable Requirement Issues → Manager → User
+    - PROCEED Message
+    - APPROVED Message
+    - REVISE Message
 - **[exception-handling.md](./references/exception-handling.md)** - Exception procedures
+    - Implementer Disagrees with Requirements
+    - Architect Recommends Design Change
+    - User Approves Requirement Change
+    - Implementer Never Acknowledges
+    - Implementer Misunderstands Task
+    - Implementer Has Design Concerns
+    - Implementer Reports Incomplete Work
+    - Tests Fail in Post-Task Interview
+    - Implementer Creates PR Before Approval
 - **[examples.md](./references/examples.md)** - Complete curl examples
+    - Example 1: Send Pre-Task Interview Questions
+    - Example 2: Escalate Design Concern to Architect
+    - Example 3: Send PROCEED After Satisfactory Interview
+    - Example 4: Send Post-Task Verification Questions
+    - Example 5: Send APPROVED and Handoff to Integrator
 - **AGENT_OPERATIONS.md** - Core orchestrator workflow
 - **amoa-remote-agent-coordinator/references/rule-14-immutable-requirements.md** - Immutable vs. mutable requirements
 - **amoa-label-taxonomy** - Status label workflow
