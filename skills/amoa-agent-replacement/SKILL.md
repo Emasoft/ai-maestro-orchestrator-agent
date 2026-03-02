@@ -73,13 +73,20 @@ Copy this checklist and track your progress:
 | Step 1: Receive AMCOS Notification | [amcos-notification-handling.md](references/amcos-notification-handling.md) |
 | Step 2: Compile Task Context | [context-compilation-workflow.md](references/context-compilation-workflow.md) |
 | Step 3: Generate Handoff Document | [handoff-document-format.md](references/handoff-document-format.md) |
+<!-- TOC: 1 Required Sections | 2 Task Detail Format | 3 Progress Documentation | 4 Communication History Format | 5 Next Steps Clarity Requirements | -- -->
 | Step 4: Reassign Kanban Tasks | [kanban-reassignment-protocol.md](references/kanban-reassignment-protocol.md) |
+<!-- TOC: 1 Finding Assigned Cards | 2 Updating Assignee | 3 Adding Audit Comments | 4 Preserving State | 5 Handling Partial Work | -- -->
 | Step 5: Send Handoff to New Agent | [handoff-delivery-protocol.md](references/handoff-delivery-protocol.md) |
+<!-- TOC: 1 Document Upload | 2 AI Maestro Notification | 3 ACK Requirements | 4 Timeout Handling | -- -->
 | Step 6: Confirm Reassignment | [confirmation-protocol.md](references/confirmation-protocol.md) |
+<!-- TOC: 1 ACK Verification | 2 State File Updates | 3 AMCOS Notification | 4 Audit Logging | -- -->
 | Handoff Protocols | [handoff-protocols.md](references/handoff-protocols.md) |
 | Design Document Protocol | [design-document-protocol.md](references/design-document-protocol.md) |
+<!-- TOC: Document UUID Format (GUUID) | Required Frontmatter Schema | Document Lifecycle | Validation Procedures | 1 Pre-Save Validation (REQUIRED) | 2 Post-Save Validation (REQUIRED) | 3 Validation Script Usage | Search Procedures | 1 Search by UUID | 2 Search by Type | 3 Search by Status | 4 Search by Keyword | 5 Combined Search | GitHub Integration | 1 Creating GitHub Issue from Design Document | 2 Syncing Status | 3 Linking Existing Issue | Edge Cases and Error Handling | 1 Duplicate UUID | 2 Malformed Frontmatter | 3 Missing Required Fields | 4 Invalid Status Transition | 5 GitHub CLI Not Available | 6 Empty Search Results | 7 Design Folder Not Initialized | File Naming Convention | Cross-Plugin Protocol | Quick Reference | Create Document | Search Documents | Validate Document | -- | This protocol defines standards for creating, validating, and searching design documents in the `design/` folder structure. -->
 | Edge Case Protocols | [edge-case-protocols.md](references/edge-case-protocols.md) |
+<!-- TOC: Table of Contents | 0 AI Maestro Unavailable | 1 Detection Methods | 2 Response Workflow | 3 Queue Management | 4 Fallback Coordination | AI Maestro Fallback: Task Assignment | Instructions | Response Required | 0 GitHub Unavailable | 1 Detection Methods | 2 Response Workflow | 3 Local State Caching | 0 Remote Agent Timeout | 1 Detection Methods | 2 Escalation Ladder | 3 Reassignment Protocol | 0 Module Assignment Failures | 1 Agent Capacity Exceeded | 2 Skill Mismatch | 3 Dependency Deadlock | 0 Progress Monitoring Failures | 1 Stale Progress Reports | 2 Conflicting Status Updates | 3 Missing Checkpoints | 0 Incomplete Task Instructions | 1 Detection Methods | 2 Clarification Protocol | 3 Blocking Behavior | Emergency Recovery | Related Documents | -- | This document defines standardized protocols for handling edge cases and failure scenarios in the Orchestrator Agent (amoa-) plugin. -->
 | Task Completion Checklist | [task-completion-checklist.md](references/task-completion-checklist.md) |
+<!-- TOC: Before Reporting Task Complete | Acceptance Criteria Met | Quality Gates Passed | Orchestration Verification | Documentation Updated | Handoff Prepared | GitHub Updated (if applicable) | Session Memory Updated | Verification Loop | Common Traps (Orchestrator-Specific) | Completion Report Format | Pre-Completion Checklist for Orchestrators | When to Escalate vs Complete | -- -->
 
 ---
 
@@ -186,14 +193,17 @@ See: [confirmation-protocol.md](references/confirmation-protocol.md) - 6.1 ACK V
 | New agent ACK timeout | Agent unresponsive | Retry or alert user |
 
 See: [troubleshooting.md](references/troubleshooting.md) for detailed troubleshooting procedures.
+<!-- TOC: 1 AMCOS Communication Failures | 2 Context Compilation Failures | 3 Handoff Generation Failures | 4 GitHub Integration Failures | 5 New Agent Issues | -- -->
 
 See: [emergency-procedures.md](references/emergency-procedures.md) for critical failure scenarios.
+<!-- TOC: Replacement Agent Also Fails | Handoff Document Corrupted | GitHub Project Access Issues -->
 
 ---
 
 ## Examples
 
 See: [examples.md](references/examples.md) - Standard replacement flow, emergency replacement with partial context
+<!-- TOC: Example 1: Standard Replacement Flow | Example 2: Emergency Replacement with Partial Context -->
 
 ---
 
@@ -202,18 +212,31 @@ See: [examples.md](references/examples.md) - Standard replacement flow, emergenc
 | Reference | Description |
 |-----------|-------------|
 | [amcos-notification-handling.md](references/amcos-notification-handling.md) | AMCOS message handling + Agent Recovery decision tree and response template |
+<!-- TOC: 1 Notification Types | 2 Urgency Levels | 3 Acknowledgment Protocol | 4 Error Handling | -- -->
 | [context-compilation-workflow.md](references/context-compilation-workflow.md) | Gathering task context |
+<!-- TOC: 1 Information Sources | 2 State File Extraction | 3 GitHub Issue Collection | 4 Communication History Retrieval | 5 Git Branch Analysis | -- -->
 | [handoff-document-format.md](references/handoff-document-format.md) | Handoff document structure |
+<!-- TOC: 1 Required Sections | 2 Task Detail Format | 3 Progress Documentation | 4 Communication History Format | 5 Next Steps Clarity Requirements | -- -->
 | [kanban-reassignment-protocol.md](references/kanban-reassignment-protocol.md) | GitHub Project updates |
+<!-- TOC: 1 Finding Assigned Cards | 2 Updating Assignee | 3 Adding Audit Comments | 4 Preserving State | 5 Handling Partial Work | -- -->
 | [handoff-delivery-protocol.md](references/handoff-delivery-protocol.md) | Delivering to new agent + Handoff delivery method decision tree and ACK template |
+<!-- TOC: 1 Document Upload | 2 AI Maestro Notification | 3 ACK Requirements | 4 Timeout Handling | -- -->
 | [confirmation-protocol.md](references/confirmation-protocol.md) | Confirming replacement + Confirmation outcome decision tree and AMCOS notification template |
+<!-- TOC: 1 ACK Verification | 2 State File Updates | 3 AMCOS Notification | 4 Audit Logging | -- -->
 | [handoff-protocols.md](references/handoff-protocols.md) | Handoff protocol procedures |
+<!-- TOC: Document Delivery Protocol | Task Delegation Protocol | Acknowledgment Protocol | Completion Reporting Protocol | Blocker Escalation Protocol | -- -->
 | [design-document-protocol.md](references/design-document-protocol.md) | Design document protocol |
+<!-- TOC: Document UUID Format (GUUID) | Required Frontmatter Schema | Document Lifecycle | Validation Procedures | 1 Pre-Save Validation (REQUIRED) | 2 Post-Save Validation (REQUIRED) | 3 Validation Script Usage | Search Procedures | 1 Search by UUID | 2 Search by Type | 3 Search by Status | 4 Search by Keyword | 5 Combined Search | GitHub Integration | 1 Creating GitHub Issue from Design Document | 2 Syncing Status | 3 Linking Existing Issue | Edge Cases and Error Handling | 1 Duplicate UUID | 2 Malformed Frontmatter | 3 Missing Required Fields | 4 Invalid Status Transition | 5 GitHub CLI Not Available | 6 Empty Search Results | 7 Design Folder Not Initialized | File Naming Convention | Cross-Plugin Protocol | Quick Reference | Create Document | Search Documents | Validate Document | -- | This protocol defines standards for creating, validating, and searching design documents in the `design/` folder structure. -->
 | [edge-case-protocols.md](references/edge-case-protocols.md) | Edge case protocols |
+<!-- TOC: Table of Contents | 0 AI Maestro Unavailable | 1 Detection Methods | 2 Response Workflow | 3 Queue Management | 4 Fallback Coordination | AI Maestro Fallback: Task Assignment | Instructions | Response Required | 0 GitHub Unavailable | 1 Detection Methods | 2 Response Workflow | 3 Local State Caching | 0 Remote Agent Timeout | 1 Detection Methods | 2 Escalation Ladder | 3 Reassignment Protocol | 0 Module Assignment Failures | 1 Agent Capacity Exceeded | 2 Skill Mismatch | 3 Dependency Deadlock | 0 Progress Monitoring Failures | 1 Stale Progress Reports | 2 Conflicting Status Updates | 3 Missing Checkpoints | 0 Incomplete Task Instructions | 1 Detection Methods | 2 Clarification Protocol | 3 Blocking Behavior | Emergency Recovery | Related Documents | -- | This document defines standardized protocols for handling edge cases and failure scenarios in the Orchestrator Agent (amoa-) plugin. -->
 | [task-completion-checklist.md](references/task-completion-checklist.md) | Task completion checklist |
+<!-- TOC: Before Reporting Task Complete | Acceptance Criteria Met | Quality Gates Passed | Orchestration Verification | Documentation Updated | Handoff Prepared | GitHub Updated (if applicable) | Session Memory Updated | Verification Loop | Common Traps (Orchestrator-Specific) | Completion Report Format | Pre-Completion Checklist for Orchestrators | When to Escalate vs Complete | -- -->
 | [troubleshooting.md](references/troubleshooting.md) | Common issues and solutions |
+<!-- TOC: 1 AMCOS Communication Failures | 2 Context Compilation Failures | 3 Handoff Generation Failures | 4 GitHub Integration Failures | 5 New Agent Issues | -- -->
 | [emergency-procedures.md](references/emergency-procedures.md) | Emergency procedures |
+<!-- TOC: Replacement Agent Also Fails | Handoff Document Corrupted | GitHub Project Access Issues -->
 | [examples.md](references/examples.md) | Usage examples |
+<!-- TOC: Example 1: Standard Replacement Flow | Example 2: Emergency Replacement with Partial Context -->
 
 ## Related Skills
 
