@@ -47,3 +47,7 @@ node_modules/
 # Rust
 target/
 Cargo.lock
+# TLDR artifacts (added by rechecker)
+.tldr/
+.tldrignore
+.tldr_session_*
