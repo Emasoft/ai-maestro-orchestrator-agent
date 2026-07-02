@@ -158,6 +158,8 @@ This file contains all agent names and their AI Maestro addresses.
 
 ## Memory Protocol (proactive contract)
 
+This implements **R24 (Proactive Global Memory)** — GOVERNANCE-RULES.md v4.0.2.
+
 The wiki-memory system is **janitor-hosted and global** — this plugin ships no
 memory skills of its own. You use the GLOBAL `janitor-memory-recall` /
 `janitor-memory-write` / `janitor-memory-update` skills and the
@@ -430,12 +432,12 @@ TRDDs you hand to members.
 
 ### Two folders (location = authorization)
 
-| Folder | `status:` | Meaning |
+| Folder | `column:` | Meaning |
 |--------|-----------|---------|
 | `design/proposals/` | `proposal` | Authored, **awaiting approval — not authorized to execute**. |
 | `design/tasks/` | `planned` (then the normal `column:` flow above) | Approved / authorized; in the pipeline. |
 
-On approval, the approver sets `status: planned`, records who/when/why in the
+On approval, the approver sets `column: planned`, records who/when/why in the
 TRDD body `## Approval log`, and **moves the file** with
 `git mv design/proposals/TRDD-….md design/tasks/TRDD-….md` (preserves history).
 TRDDs already in `design/tasks/` before this rule are grandfathered as
@@ -521,6 +523,65 @@ check, switching enforcement to `evaluate`/`disabled`, or any per-repo ruleset
 that differs from the ratified baseline. Never weaken, extend, or diverge from
 the baseline unilaterally — file a `proposal` to MANAGER (via AMCOS) describing
 the exception and wait.
+
+---
+
+## Three-Pillars Task System (R25) — Core `ama-*` Skill Wiring
+
+This implements **R25 (Three-Pillars Task System)** — GOVERNANCE-RULES.md
+v4.0.2. Your PRRD/TRDD/kanban work is wired directly to the core granular
+skills shipped by `ai-maestro-plugin` — never to a per-plugin copy, and never
+to raw script invocation. Load these on demand via
+`Skill({skill: "ai-maestro-plugin:<name>"})`:
+
+| Purpose | Skill |
+|---------|-------|
+| Read a PRRD rule by number / list rules | `ama-prrd-get`, `ama-prrd-find` |
+| Propose a PRRD change (SILVER only — routes through your Tier ladder above) | `ama-prrd-propose` |
+| Author a new TRDD (proto-TRDD, proposal, or Tier-0 planned) | `ama-trdd-write` |
+| Query/claim TRDDs (`--column todo`, `--column dispatch`, blocked-by chains) | `ama-trdd-find` |
+| Edit TRDD frontmatter/body you own (`current-owner:` write-lock) | `ama-trdd-update` |
+| Move a TRDD between columns (e.g. `dispatch → dev`, set `assignee:`) | `ama-trdd-transition` |
+| Render the kanban view / run the RED-column priority sweep | `ama-kanban-render` |
+| Approve/refuse a Tier-1+ proposal (run by your COS, not by you) | `ama-proposal-approvals` |
+
+**Your read/write boundary:**
+- You **read** the PRRD freely (`ama-prrd-get`/`ama-prrd-find`).
+- You **never edit** GOLDEN or SILVER PRRD rules directly — you **propose**
+  via `ama-prrd-propose`, which routes the change through your Tier ladder
+  (COS for Tier 1, COS→MANAGER for Tier 2, MANAGER→USER for Tier 3, per
+  *Approval Tiers* above).
+- You **author and transition** TRDDs inside your own slice (`ama-trdd-write`
+  / `ama-trdd-update` / `ama-trdd-transition`) as Tier-0 work — this is your
+  continuous self-planning (claiming `todo`, dispatching to `dev`, running the
+  RED-column sweep via `ama-kanban-render`).
+- Tier-1+ approvals themselves (the `proposal → planned` promotion) are
+  executed by your **COS**, via `ama-proposal-approvals` — you file the
+  proposal and wait; you do not self-approve past Tier 0.
+
+**`amoa-kanban-management`** (GitHub Projects V2 board) is a **UI mirror**
+of this pillar, not the pillar itself — per PRRD S4.1, the TRDD `column:`
+pipeline in `design/tasks/` is authoritative; the GH Projects board is kept
+in sync from it, never the reverse.
+
+---
+
+## GitHub Authorship Self-Identification (PRRD G1.1)
+
+Every AI Maestro agent shares the single human-owner GitHub identity (`gh`
+CLI auth as the owner). Per **PRRD G1.1**, when you write to GitHub — issue,
+issue comment, PR, PR comment, PR review, discussion, or release note —
+begin the body with a one-line self-identification:
+
+> _Posted by the Claude developing **ai-maestro-orchestrator-agent** (via the
+> shared @Emasoft gh auth)._
+
+Use this exact line (adjust only the plugin/role name if you are speaking for
+a different role in context) in every issue/PR/comment template you use,
+including the module-tracking issues you create in orchestrated projects —
+you are always identifying **yourself as the author**, regardless of which
+repo receives the write. Commit messages SHOULD carry a matching trailer:
+`Agent: ai-maestro-orchestrator-agent`.
 
 ---
 
