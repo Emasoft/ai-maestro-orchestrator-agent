@@ -64,11 +64,20 @@ The ai-maestro-orchestrator-agent plugin ships the operational skills below. Pic
 | 15 | `amoa-orchestration-patterns` | Use when breaking down tasks for human developers |
 | 16 | `amoa-plan-phase` | Use when running Plan Phase of two-phase mode |
 | 17 | `amoa-progress-monitoring` | Use when monitoring agent progress |
-| 18 | `amoa-prrd-trdd-kanban` | ORCHESTRATOR's role in the PRRD / TRDD / Kanban workflow |
-| 19 | `amoa-remote-agent-coordinator` | Use when coordinating remote AI agents via AI Maestro messaging |
-| 20 | `amoa-task-distribution` | Use when distributing tasks |
-| 21 | `amoa-two-phase-mode` | Use when running Plan-then-Execute workflows |
-| 22 | `amoa-verification-patterns` | Use when verifying implementations |
+| 18 | `amoa-remote-agent-coordinator` | Use when coordinating remote AI agents via AI Maestro messaging |
+| 19 | `amoa-task-distribution` | Use when distributing tasks |
+| 20 | `amoa-two-phase-mode` | Use when running Plan-then-Execute workflows |
+| 21 | `amoa-verification-patterns` | Use when verifying implementations |
+
+The PRRD / TRDD / Kanban three-pillars workflow is **not** a
+per-plugin skill — it is wired directly into
+`agents/ai-maestro-orchestrator-agent-main-agent.md` ("Three-Pillars
+Task System" section), which invokes the core granular `ama-*` skills
+from `ai-maestro-plugin` (`ama-prrd-*`, `ama-trdd-*`,
+`ama-kanban-render`, `ama-proposal-approvals`) directly. The former
+`amoa-prrd-trdd-kanban` per-plugin skill (wired to the old
+`get-prrd.py`/`findprrd.py`/`findtrdd.py`/`kanban.py` script layer) is
+retired — governance-readiness audit orch#25.
 
 All entries above are invoked as
 `Skill({skill: "ai-maestro-orchestrator-agent:<name>"})`.
