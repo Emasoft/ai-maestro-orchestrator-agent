@@ -3,7 +3,7 @@ trdd-id: CRVW7Q3M
 title: Code-review deferred follow-ups — todos double-count dedup + track_file rewrite
 column: backburner
 created: 2026-07-03T03:38:23+0200
-updated: 2026-07-03T10:09:57+0200
+updated: 2026-07-03T19:34:21+0200
 current-owner: amoa
 assignee: null
 priority: 5
@@ -36,16 +36,17 @@ external-refs: []
   efficiency / correctness review). It APPLIED three fixes in commit `5e124a6`
   (branch `fix/code-review-token-efficiency`) and SKIPPED two improvements —
   captured here so they are not lost.
-- **Current state:** both items below are UNSTARTED (`backburner`). Neither is a
-  regression; both are cleanups.
+- **Current state (2026-07-03):** Item A DESIGN-BLOCKED (needs a USER decision);
+  Item B reassessed WON'T-FIX (over-engineering). Neither is a regression.
 - **This is a proto-TRDD — split 1→2 at design.** Item A (main.py) and Item B
   (amoa_file_tracker.py) are two atomic tasks in two different files; ARCHITECT
   should split into two full TRDDs (or a MEMBER may just do both under this id
   given how small they are).
-- **NEXT ACTION:** Item A is DESIGN-BLOCKED (verified 2026-07-03 — see Item A):
-  the dedup hinges on which transcript key SOURCE 1 should read; resolve that
-  design question (needs the native-Task serialization format) before touching
-  the code. Item B (refactor) is independent and may proceed. Decide the 1→2 split.
+- **NEXT ACTION:** thread is decision-resolved; awaiting a USER call on Item A.
+  Item A is DESIGN-BLOCKED (see Item A) — needs a decision on which transcript
+  key SOURCE 1 should read (native-Task format is external to this repo); no safe
+  autonomous code change until then. Item B is reassessed WON'T-FIX (see Item B —
+  the "O(n²)" is bounded by distinct files, so refactoring would over-engineer).
 - **Load-bearing fact / trap:** the Stop-hook exit gate is `if total_pending ==
   0`. Double-counting only INFLATES `total_pending`; it can NEVER falsely zero
   it → the double-count is a REPORTING inaccuracy, not a false-exit bug. So the
@@ -97,6 +98,17 @@ external-refs: []
 - **Proposed fix:** evaluate an append-only line log (JSONL) compacted lazily, or
   a debounced/batched write, preserving the atomic-write guarantee. Keep the
   public shape (`modified_files.json`) or migrate readers if the format changes.
+- **Reassessed 2026-07-03 (verified against the code) → WON'T-FIX / over-
+  engineering.** `track_file` keys `data["files"]` by `file_path` — ONE entry per
+  DISTINCT file, not per edit — so `modified_files.json` is bounded by the number
+  of distinct files touched (dozens), not the edit count. Per-fire cost is a
+  small-JSON read + atomic-write; session total is O(edits × distinct_files) with
+  a small `distinct_files` — effectively linear with a tiny constant, NOT a
+  size-relevant O(n²). An append-log/JSONL refactor would ADD compaction +
+  format-migration + reader-update complexity for negligible gain (a
+  "don't-over-engineer" violation). CLOSE as won't-fix unless a real session ever
+  produces a pathologically large `modified_files.json` — which the distinct-file
+  bound prevents.
 
 ## Verification (both items)
 
