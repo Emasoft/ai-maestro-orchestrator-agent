@@ -32,25 +32,41 @@ MODEL_PRICING: dict[str, dict[str, float]] = {
 }
 DEFAULT_PRICING: dict[str, float] = {"input": 3.0, "output": 15.0, "cache_write": 3.75, "cache_read": 0.30}
 
+# Legacy keys that are a PREFIX of a newer, cheaper model (claude-opus-4 ⊂
+# claude-opus-4-8; claude-opus-4-1 ⊂ claude-opus-4-10). They must match EXACTLY
+# only — a substring match would misprice claude-opus-4-8 (current, $5/$25) as
+# legacy Opus 4 ($15/$75). Dated legacy ids are recovered in the fuzzy section.
+_LEGACY_PREFIX_KEYS: frozenset[str] = frozenset({"claude-opus-4", "claude-opus-4-1"})
+
 
 def get_pricing(model_name: str) -> dict[str, float]:
-    """Look up pricing for a model name, with fuzzy matching."""
+    """Look up pricing for a model name, with fuzzy matching.
+
+    Exact match wins first, so the two legacy Opus ids keep their legacy price.
+    The substring pass then matches dated/suffixed ids LONGEST-key-first (so the
+    most specific generation wins) but SKIPS the legacy prefix keys above. Any
+    newer or unknown opus therefore defaults to the CURRENT generation, never the
+    3x-pricier legacy one.
+    """
     if not model_name:
         return DEFAULT_PRICING
     if model_name in MODEL_PRICING:
         return MODEL_PRICING[model_name]
-    # Try prefix/substring match
-    for key, pricing in MODEL_PRICING.items():
-        if key in model_name or model_name.startswith(key):
-            return pricing
-    # Fuzzy family match
+    # Prefix/substring match for dated or suffixed ids, most-specific key first,
+    # skipping the legacy prefix keys that would swallow newer models.
+    for key in sorted(MODEL_PRICING, key=len, reverse=True):
+        if key in _LEGACY_PREFIX_KEYS:
+            continue
+        if key in model_name:
+            return MODEL_PRICING[key]
+    # Fuzzy family match — unknown members default to the CURRENT generation.
     ml = model_name.lower()
-    if "opus" in ml and ("4-6" in ml or "4.6" in ml):
-        return MODEL_PRICING["claude-opus-4-6"]
-    if "opus" in ml and ("4-5" in ml or "4.5" in ml):
-        return MODEL_PRICING["claude-opus-4-5"]
     if "opus" in ml:
-        return MODEL_PRICING["claude-opus-4-1"]
+        # Preserve legacy pricing only for an explicit dated Opus-4.1 id; every
+        # other/newer opus falls through to the current generation.
+        if "claude-opus-4-1" in ml:
+            return MODEL_PRICING["claude-opus-4-1"]
+        return MODEL_PRICING["claude-opus-4-6"]
     if "sonnet" in ml:
         return MODEL_PRICING["claude-sonnet-4-6"]
     if "haiku" in ml:

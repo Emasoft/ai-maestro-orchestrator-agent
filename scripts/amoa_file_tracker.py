@@ -115,13 +115,11 @@ def main() -> int:
     elif tool_name == "Edit":
         file_path = tool_input.get("file_path")
     elif tool_name == "MultiEdit":
-        # MultiEdit may have multiple files
-        edits = tool_input.get("edits", [])
-        for edit in edits:
-            edit_path = edit.get("file_path")
-            if edit_path:
-                track_file(edit_path, tool_name)
-        return 0
+        # MultiEdit applies many edits to ONE file whose path is at the TOP
+        # level of tool_input; each per-edit dict holds only old_string/
+        # new_string (no file_path), so the old per-edit loop tracked nothing.
+        # Read the top-level path and fall through to the single-file track.
+        file_path = tool_input.get("file_path")
 
     # Track single file
     if file_path:

@@ -343,11 +343,6 @@ This is verification loop 1 of 4. You cannot exit until all 4 loops complete."""
         elif verification_remaining > 0:
             # In verification mode with loops remaining
             new_remaining = verification_remaining - 1
-            current_loop = 4 - verification_remaining + 1
-
-            info(
-                f"Verification loop {current_loop}/4 - {new_remaining} loops remaining"
-            )
 
             if new_remaining == 0:
                 # Last verification loop complete - allow exit
@@ -359,6 +354,18 @@ This is verification loop 1 of 4. You cannot exit until all 4 loops complete."""
                 state_file_path.unlink(missing_ok=True)
                 cleanup()
                 return 0
+
+            # The entry block already displayed "LOOP 1 of 4" while storing
+            # verification_remaining=4, so this elif covers loops 2..4. The loop
+            # number is therefore 6 - verification_remaining (=2,3,4 for remaining
+            # 4,3,2). The old "4 - verification_remaining + 1" produced 1 for
+            # remaining=4, duplicating the entry's "loop 1" label. The exit check
+            # above runs first so the final fire never logs a bogus "loop 5/4".
+            current_loop = 6 - verification_remaining
+
+            info(
+                f"Verification loop {current_loop}/4 - {new_remaining} loops remaining"
+            )
 
             # Update state file
             next_iteration = iteration + 1
