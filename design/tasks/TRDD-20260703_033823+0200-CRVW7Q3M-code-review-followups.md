@@ -3,7 +3,7 @@ trdd-id: CRVW7Q3M
 title: Code-review deferred follow-ups — todos double-count dedup + track_file rewrite
 column: backburner
 created: 2026-07-03T03:38:23+0200
-updated: 2026-07-03T03:38:23+0200
+updated: 2026-07-03T10:09:57+0200
 current-owner: amoa
 assignee: null
 priority: 5
@@ -42,9 +42,10 @@ external-refs: []
   (amoa_file_tracker.py) are two atomic tasks in two different files; ARCHITECT
   should split into two full TRDDs (or a MEMBER may just do both under this id
   given how small they are).
-- **NEXT ACTION:** decide whether to split, then implement Item A first (it is a
-  reporting-accuracy fix on a safety hook — verify the two counters overlap
-  exactly before removing a source).
+- **NEXT ACTION:** Item A is DESIGN-BLOCKED (verified 2026-07-03 — see Item A):
+  the dedup hinges on which transcript key SOURCE 1 should read; resolve that
+  design question (needs the native-Task serialization format) before touching
+  the code. Item B (refactor) is independent and may proceed. Decide the 1→2 split.
 - **Load-bearing fact / trap:** the Stop-hook exit gate is `if total_pending ==
   0`. Double-counting only INFLATES `total_pending`; it can NEVER falsely zero
   it → the double-count is a REPORTING inaccuracy, not a false-exit bug. So the
@@ -70,6 +71,19 @@ external-refs: []
   also returns sample tasks) and drop SOURCE 4, OR compute the todos count once
   and reuse it. Add a unit test asserting a transcript with N pending todos
   yields `total_pending == N` (not `2N`).
+- **Verified 2026-07-03 (both counter bodies read in full):** both operate on the
+  LAST `"todos":` array and count status pending/in-progress, so they DO
+  double-count in the common valid-JSON case. But the fix is DESIGN-GATED, not
+  mechanical: `check_claude_tasks`'s docstring says it reads "native
+  TaskCreate/TaskList" yet its body scans `"todos":` (the TodoWrite key). The
+  correct dedup depends on **which key SOURCE 1 should read**: (a) if it is meant
+  to read `"todos":`, SOURCE 4 is a pure duplicate → drop SOURCE 4 (SOURCE 1 also
+  returns samples); (b) if it should read native-Task data under a different key,
+  fix that key and the two sources become genuinely distinct (no dedup). Deciding
+  needs the native-Task transcript format (external to this repo). Until then DO
+  NOT change the code — the bug is cosmetic (the `==0` gate is never mis-decided;
+  double-counting only inflates the displayed count), so a wrong guess risks a
+  premature-exit regression on a safety hook for no real benefit.
 
 ## Item B — bound track_file's full-file JSON rewrite
 
