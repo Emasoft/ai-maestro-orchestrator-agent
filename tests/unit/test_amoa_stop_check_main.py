@@ -146,6 +146,57 @@ def test_allows_exit_when_all_complete(tmp_path):
         assert parsed.get("decision") != "block"
 
 
+def _write_transcript_with_todos(cwd: Path) -> Path:
+    """Write a transcript whose last "todos" array has 2 pending + 1 done task.
+
+    Mirrors a real Claude Code TodoWrite tool_use payload closely enough for
+    the hook's balanced-bracket parser: two items are pending/in-progress and
+    one is completed, so the true pending count is exactly 2.
+    """
+    transcript = cwd / "transcript.jsonl"
+    todos = (
+        '{"todos": ['
+        '{"content": "Task A", "status": "pending", "activeForm": "Doing A"}, '
+        '{"content": "Task B", "status": "in_progress", "activeForm": "Doing B"}, '
+        '{"content": "Task C", "status": "completed", "activeForm": "Did C"}'
+        "]}"
+    )
+    transcript.write_text(todos + "\n", encoding="utf-8")
+    return transcript
+
+
+def test_todos_counted_once_no_double_count(tmp_path):
+    """A transcript with 2 pending todos is counted ONCE (2 tasks / 1 source), not doubled.
+
+    Regression for the SOURCE 1 / SOURCE 4 double-count (TRDD-CRVW7Q3M): the old
+    check_todo_list re-parsed the SAME "todos" array check_claude_tasks already
+    counted and added it again, so 2 pending todos inflated total_pending to 4
+    across 2 sources. With SOURCE 4 removed, the block's systemMessage must
+    report exactly "2 pending tasks across 1 sources".
+    """
+    # Arm the loop and pass the Plan Phase (plan_phase_complete: true) so the
+    # hook reaches the task-source counting instead of blocking on the plan.
+    _write_orchestrator_loop(tmp_path)
+    _write_plan_phase(tmp_path, complete=True)
+    transcript = _write_transcript_with_todos(tmp_path)
+
+    code, parsed, out, err = run_stop_hook(
+        tmp_path, json.dumps({"transcript_path": str(transcript)})
+    )
+
+    assert code == 0, f"hook must always exit 0; stderr={err!r}"
+    assert parsed is not None, f"expected a blocking JSON decision; stdout={out!r}"
+    assert parsed["decision"] == "block"
+    sysmsg = parsed["systemMessage"]
+    # The single-count invariant: 2 pending todos -> "2 pending tasks across 1 sources".
+    assert "2 pending tasks across 1 sources" in sysmsg, f"systemMessage={sysmsg!r}"
+    # Guard against the double-count regression re-appearing.
+    assert "4 pending tasks" not in sysmsg, f"double-count regressed: {sysmsg!r}"
+    assert "2 sources" not in sysmsg, f"phantom second source regressed: {sysmsg!r}"
+    # And the one counted source is the ClaudeTasks source, reported once.
+    assert parsed["reason"].count("ClaudeTasks: 2 pending tasks") == 1
+
+
 def test_malformed_stdin_is_fail_safe(tmp_path):
     """Malformed/empty stdin does not crash; with no active loop the hook allows exit."""
     # Garbage on stdin: the JSON parse error is swallowed (treated as {}), then

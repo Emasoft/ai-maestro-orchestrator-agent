@@ -31,7 +31,6 @@ from .tasks import (
     check_claude_tasks,
     check_github_projects,
     check_task_file,
-    check_todo_list,
 )
 from .utils import (
     DEBUG,
@@ -106,5 +105,4 @@ __all__ = [
     "check_claude_tasks",
     "check_github_projects",
     "check_task_file",
-    "check_todo_list",
 ]

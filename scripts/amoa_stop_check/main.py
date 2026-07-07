@@ -35,7 +35,6 @@ from .tasks import (
     check_claude_tasks,
     check_github_projects,
     check_task_file,
-    check_todo_list,
 )
 from .utils import (
     ORCHESTRATOR_STATE_FILE,
@@ -230,7 +229,18 @@ This threshold exists to alert you, NOT to force exit. Quality over speed.""", f
     sample_tasks: list[str] = []
     helper_script_failures = 0
 
-    # SOURCE 1: Claude Code Native Tasks
+    # SOURCE 1: Claude Code Native Tasks — the SINGLE source of truth for
+    # transcript "todos" pending tasks. A former SOURCE 4 (check_todo_list)
+    # re-parsed the SAME last "todos" array and added its count to
+    # total_pending a second time, double-inflating it (e.g. 2 pending tasks
+    # counted as 4). That was a pure duplicate — SOURCE 4 read the identical
+    # transcript key, and its regex-based counter could not produce distinct
+    # task identities without becoming a verbatim structural copy of this
+    # function. So the fix is to count the todos-derived pending set ONCE here,
+    # not to add dedup logic to reconcile two copies of one source. This is
+    # fail-safe: the structural count is the true pending count, so removing
+    # the spurious inflation can only drop the phantom over-count, never
+    # under-count real pending work (the exit gate still cannot wrongly release).
     if transcript_path:
         claude_count, claude_tasks = check_claude_tasks(transcript_path)
         if claude_count > 0:
@@ -255,11 +265,9 @@ This threshold exists to alert you, NOT to force exit. Quality over speed.""", f
         pending_sources.append(f"TaskFile: {file_count} items")
         sample_tasks.extend(file_tasks)
 
-    # SOURCE 4: Claude's Internal TODO List
-    todo_count = check_todo_list(transcript_path)
-    if todo_count > 0:
-        total_pending += todo_count
-        pending_sources.append(f"TodoList: {todo_count} session items")
+    # (SOURCE 4 removed) — the transcript "todos" pending tasks are now counted
+    # exactly once by SOURCE 1 above. See the SOURCE 1 comment for why the old
+    # check_todo_list duplicate was a double-count, not a second source.
 
     # Handle helper script failures with conservative blocking
     if helper_script_failures > 0:
