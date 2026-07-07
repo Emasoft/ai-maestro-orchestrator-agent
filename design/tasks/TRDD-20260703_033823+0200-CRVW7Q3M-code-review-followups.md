@@ -3,7 +3,7 @@ trdd-id: CRVW7Q3M
 title: Code-review deferred follow-ups — todos double-count dedup + track_file rewrite
 column: backburner
 created: 2026-07-03T03:38:23+0200
-updated: 2026-07-03T19:34:21+0200
+updated: 2026-07-08T00:27:39+0200
 current-owner: amoa
 assignee: null
 priority: 5
@@ -24,35 +24,45 @@ target-branch: main
 test-requirements: [unit, lint]
 review-requirements: [code-review]
 impacts: []
-implementation-commits: []
+implementation-commits: [800a832]
 external-refs: []
 ---
 
 # TRDD-CRVW7Q3M — Code-review deferred follow-ups
 
-## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative) — 2026-07-03
+## ⏵ STATE — READ THIS FIRST ON RESUME (authoritative) — 2026-07-08
 
 - **Origin:** the `/code-review --fix` pass on the AMOA plugin (token-waste /
   efficiency / correctness review). It APPLIED three fixes in commit `5e124a6`
   (branch `fix/code-review-token-efficiency`) and SKIPPED two improvements —
   captured here so they are not lost.
-- **Current state (2026-07-03):** Item A DESIGN-BLOCKED (needs a USER decision);
-  Item B reassessed WON'T-FIX (over-engineering). Neither is a regression.
-- **This is a proto-TRDD — split 1→2 at design.** Item A (main.py) and Item B
-  (amoa_file_tracker.py) are two atomic tasks in two different files; ARCHITECT
-  should split into two full TRDDs (or a MEMBER may just do both under this id
-  given how small they are).
-- **NEXT ACTION:** thread is decision-resolved; awaiting a USER call on Item A.
-  Item A is DESIGN-BLOCKED (see Item A) — needs a decision on which transcript
-  key SOURCE 1 should read (native-Task format is external to this repo); no safe
-  autonomous code change until then. Item B is reassessed WON'T-FIX (see Item B —
-  the "O(n²)" is bounded by distinct files, so refactoring would over-engineer).
-- **Load-bearing fact / trap:** the Stop-hook exit gate is `if total_pending ==
-  0`. Double-counting only INFLATES `total_pending`; it can NEVER falsely zero
-  it → the double-count is a REPORTING inaccuracy, not a false-exit bug. So the
-  dedup must not UNDER-count (that WOULD cause a premature exit). Prove
-  `check_claude_tasks` count ≥ `check_todo_list` count in every case before
-  dropping SOURCE 4.
+- **Current state (2026-07-08):** Item A **RESOLVED on-branch** in commit
+  `800a832` (branch `fix/code-review-token-efficiency`, base
+  `feat/governance-readiness-25` @ `a49e74b`) — awaiting MANAGER on-branch verify
+  (manager#23) then USER publish approval. Item B reassessed **WON'T-FIX**
+  (over-engineering). Neither was a regression.
+- **How Item A was decided (union → remove-duplicate):** MANAGER (manager#23)
+  recommended key-independent identity-UNION of SOURCE 1 + SOURCE 4. On reading
+  the code I confirmed branch (a) — SOURCE 4 (`check_todo_list`) re-parsed the
+  *identical* last `"todos"` array SOURCE 1 already counts, and its **regex**
+  counter can only produce a count, never distinct task identities. To "union"
+  it I'd have had to rewrite it into a verbatim structural duplicate of SOURCE 1
+  = dead code (one-source-of-truth rule). So the root-cause fix is to **remove
+  SOURCE 4** and count the single todos source once. Same dedup outcome.
+- **Safety proviso DISCHARGED:** the old trap said "prove
+  `check_claude_tasks` ≥ `check_todo_list` before dropping SOURCE 4." Satisfied:
+  `check_claude_tasks` is the STRUCTURAL count = the true pending count, while
+  the removed regex counter could only ever OVER-match on the same array. So the
+  retained count is never LESS than reality → no premature-exit risk; and since
+  the double-count only ever INFLATED `total_pending` (gate `== 0` can over-hold,
+  never wrongly-zero), removing it is strictly fail-safe.
+- **NEXT ACTION:** MANAGER verifies `800a832` on-branch (manager#23). On green,
+  request USER publish approval (flag: branch is stacked on
+  `feat/governance-readiness-25`, so publish carries the #25 governance work
+  too). Item B needs no action (WON'T-FIX).
+- **Verification landed with the fix:** `py_compile` OK, `ruff` clean, 15/15
+  stop-check tests pass incl. new `test_todos_counted_once_no_double_count`
+  (real subprocess: 2 pending todos → "2 pending tasks across 1 sources", not 4).
 
 ## Item A — dedup SOURCE 1 / SOURCE 4 todos double-count (safety Stop-hook)
 
