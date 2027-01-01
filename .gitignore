@@ -81,9 +81,9 @@ Cargo.lock
 # git-cliff scratch — ephemeral release notes between bump and push
 .git-cliff-release-notes.md
 
-# Agent/skill reports — may contain private paths, tokens, internal notes.
-# Never commit (per ~/.claude/rules/agent-reports-location.md).
-/reports/
+# reports/ is tracked: final reports only, redacted with sanitize-reports before
+# each commit. Raw logs (*.txt) and reports_dev/ (private, partial) stay out.
+/reports/**/*.txt
 /reports_dev/
 
 # Added by CPV standardize
