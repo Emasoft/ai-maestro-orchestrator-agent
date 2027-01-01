@@ -26,7 +26,7 @@ Everything from the retired development machine is on branch sync/cloud-move-202
 ## Why the release is blocked
 
 - publish.py pins CPV v5.8.0. Under uvx that version aborts with a false integrity manifest mismatch (CPV issues 243, 258, 261, fixed in v5.33.1).
-- CPV v5.39.8 passes its integrity check. On commit 4d99c9b it reported 11 MAJOR, 37 MINOR and 5 NIT. On commit 630ffb8, with reports/ tracked, it reported 11 MAJOR, 40 MINOR and 36 NIT, so the added findings come from that commit.
+- CPV v5.39.8 passes its integrity check. On commit 7688c99, before the branch merges, it reported 11 MAJOR, 37 MINOR and 5 NIT. On commit 630ffb8 it reported 11 MAJOR, 40 MINOR and 36 NIT. The added findings probably come from tracking reports/, but that was not checked. Pull request 37 is blocked: its Commitlint, Lint and Validate checks fail (read on 2027-01-01).
 - Lint, mypy and 212 tests passed on commit 7688c99.
 
 ## Unfinished work
