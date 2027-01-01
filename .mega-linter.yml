@@ -38,6 +38,9 @@ FILTER_REGEX_EXCLUDE: '(tests_dev/|docs_dev/|scripts_dev/|samples_dev/|examples_
 # Python settings
 PYTHON_RUFF_ARGUMENTS: "--select=E,F,W,I --ignore=E501"
 PYTHON_MYPY_ARGUMENTS: "--ignore-missing-imports"
+# Canonical CPV bandit rules (CPV issue 254): asserts are allowed in test files only.
+PYTHON_BANDIT_CONFIG_FILE: .bandit.yml
+PYTHON_BANDIT_RULES_PATH: .
 
 # Copy-paste detection — allow up to 5% duplication (0% is too strict for plugins)
 COPYPASTE_JSCPD_ARGUMENTS: "--threshold 5"
