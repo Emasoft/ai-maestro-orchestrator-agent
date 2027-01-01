@@ -128,7 +128,7 @@ def main() -> int:
     # Check Plan Phase first
     plan_should_block, plan_reason = check_plan_phase_completion()
     if plan_should_block:
-        assert plan_reason is not None
+        plan_reason = plan_reason or "no reason given"
         info(f"Blocking exit due to Plan Phase: {plan_reason}")
         output = build_phase_block_prompt("plan", plan_reason)
         print(json.dumps(output, indent=2))
@@ -138,7 +138,7 @@ def main() -> int:
     # Check Orchestration Phase
     orch_should_block, orch_reason = check_orchestration_phase_completion()
     if orch_should_block:
-        assert orch_reason is not None
+        orch_reason = orch_reason or "no reason given"
         info(f"Blocking exit due to Orchestration Phase: {orch_reason}")
         output = build_phase_block_prompt("orchestration", orch_reason)
         print(json.dumps(output, indent=2))
@@ -148,7 +148,7 @@ def main() -> int:
     # GAP 1 FIX: Check Instruction Verification Status
     verification_ok, verification_reason = check_all_verifications()
     if not verification_ok:
-        assert verification_reason is not None
+        verification_reason = verification_reason or "no reason given"
         info(f"Blocking exit due to verification: {verification_reason}")
         output = build_verification_block_prompt(verification_reason)
         print(json.dumps(output, indent=2))
@@ -158,7 +158,7 @@ def main() -> int:
     # GAP 4 FIX: Check Config Feedback Requests
     config_ok, config_reason = check_config_feedback_requests()
     if not config_ok:
-        assert config_reason is not None
+        config_reason = config_reason or "no reason given"
         info(f"Blocking exit due to config feedback: {config_reason}")
         output = build_config_feedback_block_prompt(config_reason)
         print(json.dumps(output, indent=2))
@@ -344,11 +344,6 @@ This is verification loop 1 of 4. You cannot exit until all 4 loops complete."""
         elif verification_remaining > 0:
             # In verification mode with loops remaining
             new_remaining = verification_remaining - 1
-            current_loop = 4 - verification_remaining + 1
-
-            info(
-                f"Verification loop {current_loop}/4 - {new_remaining} loops remaining"
-            )
 
             if new_remaining == 0:
                 # Last verification loop complete - allow exit
@@ -360,6 +355,16 @@ This is verification loop 1 of 4. You cannot exit until all 4 loops complete."""
                 state_file_path.unlink(missing_ok=True)
                 cleanup()
                 return 0
+
+            # The entry block already showed "LOOP 1 of 4" when it stored
+            # verification_remaining=4, so this branch covers loops 2..4. The old
+            # "4 - verification_remaining + 1" repeated the label "loop 1".
+            # Computed after the exit check so the final fire never logs "5/4".
+            current_loop = 6 - verification_remaining
+
+            info(
+                f"Verification loop {current_loop}/4 - {new_remaining} loops remaining"
+            )
 
             # Update state file
             next_iteration = iteration + 1
