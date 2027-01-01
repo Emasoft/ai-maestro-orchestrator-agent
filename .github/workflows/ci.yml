@@ -3,15 +3,15 @@ name: CI
 # Required-context contract (cpv-setup-branch-rules wires the branch ruleset
 # to the bare contexts Lint / Validate / Test — TRDD-bbff5bc5):
 #   * "Lint" and "Validate" are produced by jobs named exactly that.
-#   * "Test" is a MATRIX (ubuntu + macOS), so the matrix lanes report
-#     "Test matrix (<os>)", NOT a bare "Test". The aggregate gate job named
+#   * "Test" is a MATRIX (ubuntu + macOS, serial shards), so the matrix lanes
+#     report "Test matrix (<os>, <shard>)", NOT a bare "Test". The aggregate job named
 #     exactly "Test" (needs: [test]) produces the required bare "Test" context
 #     and succeeds only if the matrix passed. Do NOT rename these without also
 #     updating setup_branch_rules.DEFAULT_PLUGIN_CHECK_CONTEXTS.
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, 'cpv-release-stage/**']
   pull_request:
     branches: [master, main]
   merge_group:
@@ -39,6 +39,9 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
+          # Don't persist the checkout token in .git/config — zizmor flags
+          # `artipacked` (credential persistence) otherwise (issue #151).
+          persist-credentials: false
 
       # Cheap-fail-first: workflow-syntax errors before mega-linter.
       - name: Lint workflow YAML (actionlint)
@@ -64,32 +67,72 @@ jobs:
     runs-on: ubuntu-latest
     # Single git-history scan — 10 min is ample (issue #90).
     timeout-minutes: 10
-    # PRs only — push events on main don't need conventional-commit
-    # enforcement (the commits are already merged).
-    if: github.event_name == 'pull_request'
+    # Pull requests and the release staging branch. A push to main does not need the
+    # conventional-commit gate (those commits are already merged), but the staging push
+    # (cpv-release-stage/<version>, issue 363) must report this required context before
+    # the default branch may move: the publisher waits for every required check there.
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/cpv-release-stage/')
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
+          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          persist-credentials: false
       - name: Conventional-commits gate
-        uses: wagoid/commitlint-github-action@6cf16efdf4da5277c791d335142c03a0bdf1766e # v6.2.1
+        # Reads the repo's .commitlintrc.json (RC-1): config-conventional with
+        # `body-max-line-length` OFF. Dependabot's machine-generated commit body
+        # embeds a multi-line YAML dependency block that ALWAYS exceeds the
+        # 100-char default, so with the bare fallback config EVERY Dependabot PR
+        # on EVERY cpv-canonical-pipeline plugin failed this gate, forever. The gate
+        # itself is NOT weakened — type-enum / subject rules still reject a
+        # badly-typed human commit.
+        #
+        # Pinned to the COMMIT sha of v6.2.1, not the annotated-tag-object sha.
+        # `git rev-parse v6.2.1` returns the tag OBJECT (6cf16ef…), which is NOT
+        # a commit — `gh api .../commits/6cf16ef…` 404s and zizmor flags
+        # ref-version-mismatch. Deref to the commit it points at (issue #151).
+        uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
+
+  zizmor:
+    # GitHub-Actions-specific static analysis (issue #151). Mega-Linter's
+    # Checkov/Trivy do NOT fully cover GHA workflows, so keep a dedicated
+    # zizmor pass. advanced-security (the action default) uploads SARIF to
+    # code-scanning, which needs security-events: write; everything else is
+    # least-privilege read.
+    name: Workflow Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          persist-credentials: false
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@192e21d79ab29983730a13d1382995c2307fbcaa # v0.5.7
 
   validate:
     name: Validate
     runs-on: ubuntu-latest
-    # Cold-install ceiling (issues #90 + #114). `uvx --from git+…` clones and
-    # builds CPV from source on a COLD runner — empirically 12-20 min. The UV
-    # cache below makes every run after the first fast (seconds), but the
-    # FIRST cold build per cache key must fit under this cap. 30 min is the
-    # documented cold ceiling with headroom; do NOT lower it below 25.
+    # VALIDATION budget (issues #90 + #114 + #180) — not a build budget.
+    # A timeout here is NOT a git-fetch or cold-build stall: with the caches
+    # below, the CPV build was measured finishing ~4s into the step while the
+    # step still ran to this cap (#180). Do not chase the ref or the pin. Read
+    # the step log — it is tee'd, so a killed run still shows what was running.
+    # 30 min with headroom; do NOT lower it below 25.
     timeout-minutes: 30
     steps:
-      # Plain checkout — scaffolded plugins ship NO submodules; asking the
+      # Plain checkout — scaffolded plugins start with NO submodules; asking the
       # checkout action to recurse occasionally flakes with "could not read
       # Username" auth errors against non-existent submodule URLs, taking
       # the Validate job down with a misleading 'process git failed exit
       # code 128'. Drop the recurse to remove the moot enumeration step.
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          persist-credentials: false
 
       - name: Install uv
         # enable-cache: true keys an actions/cache on UV_CACHE_DIR so the
@@ -105,6 +148,25 @@ jobs:
 
       - name: Install dependencies
         run: uv sync --extra dev
+
+      # Issue #366: CPV ships no TypeScript parser, so --strict reports MAJOR
+      # "oxlint is not on PATH" for a plugin with TypeScript files unless oxlint
+      # is installed. Pinned to 1.51.0 (the version CPV's oxlint config was
+      # measured on), its registry integrity checked against the value below
+      # (fails closed if it changed), install scripts off, installed outside the
+      # checkout. Skipped when the plugin has no TypeScript file.
+      - name: Install oxlint (pinned, TypeScript plugins only)
+        if: hashFiles('**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts') != ''
+        run: |
+          set -euo pipefail
+          want='sha512-g6DNPaV9/WI9MoX2XllafxQuxwY1TV++j7hP8fTJByVBuCoVtm3dy9f/2vtH/HU40JztcgWF4G7ua+gkainklQ=='
+          got="$(npm view oxlint@1.51.0 dist.integrity)"
+          if [ "$got" != "$want" ]; then
+            echo "::error::oxlint 1.51.0 registry integrity changed; refusing to install"
+            exit 1
+          fi
+          npm install --ignore-scripts --no-fund --prefix "$RUNNER_TEMP/oxlint" oxlint@1.51.0
+          echo "$RUNNER_TEMP/oxlint/node_modules/.bin" >> "$GITHUB_PATH"
 
       # Cross-run CPV scan-cache (optional, big win for fix loops).
       # The cache key includes the hash of .cpv-self-hashes.json so any
@@ -127,7 +189,7 @@ jobs:
         # vendor scripts/validate_plugin.py. Matches publish.py's local gate
         # so CI and local gate agree. Issue #11: do NOT call local
         # scripts/validate_plugin.py — it does not exist in scaffolded plugins.
-        # Root-cause #2: CPV is PINNED to @main so the cold
+        # Root-cause #2: CPV is PINNED to @v5.39.8 so the cold
         # uvx-from-git build is cached per tag and a stricter future CPV
         # release cannot break this gate with no plugin change.
         env:
@@ -135,47 +197,76 @@ jobs:
           # manifest already matches the code, so CPV's GitHub-anchored
           # integrity fetch (a live urlopen to raw.githubusercontent.com) adds
           # no security but real latency/hang risk. Skip it.
+          # Issue #140: this step deliberately does NOT pass the repo owner into
+          # CPV's private-usernames allowlist. That allowlist is the set of names
+          # to treat as PRIVATE, so seeding it with the PUBLIC owner makes CPV
+          # flag every github.com/<owner>/ URL + the owner no-reply email as a
+          # CRITICAL private-path leak, red-lighting --strict CI. In CI there is
+          # no developer local-username to protect; the public owner is public.
           PLUGIN_SKIP_GITHUB_INTEGRITY: "1"
-          # CIP-1 (CPV#142 / fleet #44): CLAUDE_PRIVATE_USERNAMES lists the
-          # PRIVATE local usernames CPV must redact. Setting it to the PUBLIC
-          # repo owner is inverted — CPV would then flag every owner GitHub URL
-          # and the owner's no-reply email as a CRITICAL "private path leaked"
-          # (≈43 CRITICAL in CI, 0 locally where whoami≠owner). A CI runner has
-          # no developer local-username to protect, so use the literal "runner"
-          # (the actual runner user); never the owner handle.
-          CLAUDE_PRIVATE_USERNAMES: "runner"
+          # Issue #162: cap the AGGREGATE REPO LINT wall-clock. Each linter is
+          # already per-linter-bounded, but on a cold runner uv/npm serialize the
+          # concurrent uvx/npx first-run fetches on a global cache lock, so the
+          # ~17-linter fan-out degrades toward serial and the phase can march past
+          # this job's own timeout-minutes with orphaned uv/python children. 600s
+          # is well under this job's ceiling yet ~17x the warm ~35s run, so it
+          # never false-skips a healthy cold run. Raise it to tune, or set
+          # PLUGIN_SKIP_REPO_LINT=1 if Mega-Linter already lints this repo.
+          PLUGIN_REPO_LINT_PHASE_TIMEOUT: "600"
         run: |
           set +e
-          uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v2.159.0 \
+          PYTHONUNBUFFERED=1 uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.39.8 \
               --with pyyaml \
-              cpv-remote-validate plugin . --strict
-          exit_code=$?
+              cpv-remote-validate plugin . --strict \
+              2>&1 | tee "$RUNNER_TEMP/cpv-validation-report.txt"
+          # Quoted on every use: with `exit_code=$?` shellcheck could infer the
+          # value is numeric and stayed silent, but it cannot infer that through
+          # ${PIPESTATUS[0]}, so an unquoted expansion trips SC2086 — and the
+          # generated Lint job runs actionlint, which would turn every scaffolded
+          # plugin's CI red.
+          exit_code=${PIPESTATUS[0]}
           set -e
-          if [ $exit_code -eq 0 ]; then
+          if [ "$exit_code" -eq 0 ]; then
             echo "Validation passed"
             exit 0
-          elif [ $exit_code -ge 5 ]; then
-            echo "Only WARNING-level findings (exit $exit_code) — advisory, not blocking"
-            exit 0
-          else
-            echo "::error::Validation failed (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT)"
-            exit $exit_code
           fi
+          # CPV's verdict exit codes are 1-4. Anything else — and any 1-4 with no
+          # SUMMARY line — means the validator never produced a verdict (a failed
+          # uvx/git fetch exits 1 or 2 exactly like a findings verdict).
+          if [ "$exit_code" -ge 1 ] && [ "$exit_code" -le 4 ] \
+             && grep -q "SUMMARY: CRITICAL=" "$RUNNER_TEMP/cpv-validation-report.txt"; then
+            echo "::error::Validation failed (exit $exit_code: CRITICAL/MAJOR/MINOR/NIT found)"
+            exit "$exit_code"
+          fi
+          echo "::error::CPV validator FAILED TO RUN (exit $exit_code) — infra/network/install failure, NOT a validation verdict. No findings were produced; do not read this as CRITICAL/MAJOR/MINOR/NIT. See the log above (a cold 'uvx --from git+...' build can fail on a transient GitHub git-fetch)."
+          exit 1
 
   test:
     # NOTE: this is the test MATRIX. Its display name is "Test matrix" so the
-    # lanes report "Test matrix (ubuntu-latest)" / "Test matrix (macos-latest)"
+    # lanes report "Test matrix (ubuntu-latest, 1)" / "Test matrix (macos-latest, 2)"
     # — NOT a bare "Test". The bare "Test" required context is produced by the
     # `test-gate` aggregate job below (root-cause #3). The job ID stays `test`.
     name: Test matrix
-    # macOS matrix added v2.86.0 (issue #22) — catches darwin-specific
-    # regressions that ubuntu-only runs miss (pathlib casing, mtime
-    # resolution, BSD `ps` vs procps-ng output). fail-fast: false so
-    # each OS reports its own failure.
+    # Two matrix dimensions:
+    #   * os: [ubuntu-latest, macos-latest] — macOS added v2.86.0 (issue #22),
+    #     catches darwin-specific regressions ubuntu-only runs miss (pathlib
+    #     casing, mtime resolution, BSD `ps` vs procps-ng output).
+    #   * group: [1, 2] — duration-balanced SERIAL test shards via pytest-split
+    #     (TRDD-K7P2XR4Q). Each shard runs pytest WITHOUT -n (serial), so an
+    #     order-dependent serial-pollution bug still surfaces within a shard;
+    #     count-based split (no committed .test_durations needed — pytest-split
+    #     degrades gracefully, fine for a small downstream suite). N=2 keeps the
+    #     per-shard setup overhead modest on small suites.
+    #     `--splits`/`--group` come from the pytest-split plugin, which the dev
+    #     extra MUST declare (RC-9) — pyproject.toml's `dev` list and this matrix
+    #     are both driven by generate_plugin_repo.TEST_SHARD_COUNT /
+    #     PYTEST_SPLIT_REQUIREMENT so they cannot desync.
+    # fail-fast: false so every (os, shard) leg reports its own failure.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        group: [1, 2]
     runs-on: ${{ matrix.os }}
     # Hard cap so a hung test / dependency install doesn't burn the 360-min
     # default. The warm uv cache keeps installs fast; 25 min covers a cold
@@ -183,6 +274,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
@@ -195,15 +289,30 @@ jobs:
       - name: Install dependencies
         run: uv sync --extra dev
 
-      - name: Run tests
-        # RC-WORKFLOW-PATH-BROKEN (fleet #44): this plugin's test files live
-        # under tests/unit/, so the canon guard's literal glob matched zero
-        # files at the tests/ root and CPV flagged it as a dangling glob. This
-        # plugin always ships tests, so run pytest directly — it discovers
-        # tests/unit/ recursively. No literal-glob guard (avoids the dangling-
-        # glob finding) and no command-substitution (avoids the skillaudit
-        # CMD_INJECTION false-positive on `$(...)`).
-        run: uv run pytest tests/ -v
+      - name: Run tests (shard ${{ matrix.group }} of 2)
+        run: |
+          # Issue #215 — `find`, not `ls tests/test_*.py`: the glob is
+          # top-level-only, so a tests/unit/ layout silently skipped the whole
+          # test job. An unmatched glob is also passed through literally, which
+          # makes `ls` a lying probe in its own right.
+          if [ -d "tests" ] && [ -n "$(find tests -name 'test_*.py' -type f -print -quit)" ]; then
+            set +e
+            uv run pytest tests/ --splits 2 --group ${{ matrix.group }} -v
+            code=$?
+            set -e
+            # Exit 5 = pytest "no tests collected": a legitimately-empty shard
+            # when the suite has fewer tests than splits (common on small
+            # downstream suites — the split simply put every test in the other
+            # group). That is NOT a failure — treat it as a pass; propagate any
+            # other non-zero code as a real failure.
+            if [ "$code" -eq 5 ]; then
+              echo "Empty shard (no tests landed in this split) — OK"
+              exit 0
+            fi
+            exit $code
+          else
+            echo "No test files found, skipping"
+          fi
 
   test-gate:
     # Aggregate gate that produces the bare "Test" required-status-check

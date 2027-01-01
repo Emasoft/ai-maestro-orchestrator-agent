@@ -8,7 +8,10 @@ name: Notify Marketplace
 
 on:
   push:
-    branches: [main]
+    # [master, main] to match ci.yml and release.yml (audit row 8). With `[main]`
+    # alone, any plugin whose default branch is `master` never notified its
+    # marketplace — and silently, because the workflow simply never ran.
+    branches: [master, main]
     paths:
       - '.claude-plugin/plugin.json'
       - 'hooks/**'
@@ -42,6 +45,15 @@ jobs:
     env:
       HAS_MARKETPLACE_PAT: ${{ secrets.MARKETPLACE_PAT != '' }}
     steps:
+      # The "Get plugin info" step reads .claude-plugin/plugin.json from the workspace, which is
+      # EMPTY without a checkout — the first run failed with "plugin.json not found"
+      # (issue #286). Gated like the other steps so a repo without the secret still
+      # no-ops cleanly.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        if: env.HAS_MARKETPLACE_PAT == 'true'
+        with:
+          # zizmor artipacked: don't persist the token in .git/config (issue #151).
+          persist-credentials: false
       - name: Check marketplace secret
         # Always runs. When the PAT is missing, emit a friendly notice and let
         # the gated steps below skip — the job still ends green. When present,
@@ -64,7 +76,20 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
           REF_SHA: ${{ github.sha }}
         run: |
-          printf 'name=%s\n' "$REPO_NAME" >> "$GITHUB_OUTPUT"
+          # D9 (TRDD-DFRPRZYD): the marketplace matches the dispatch on its
+          # ENTRY name — the "name" field of .claude-plugin/plugin.json — which
+          # can differ from the repo name. NO silent fallback: a missing,
+          # unreadable, or nameless manifest fails this step loudly, because a
+          # silently wrong name IS the defect this guard exists for.
+          if [ ! -f ".claude-plugin/plugin.json" ]; then
+            echo "::error::plugin.json not found in $REPO_NAME — cannot determine the marketplace entry name." >&2
+            exit 1
+          fi
+          PLUGIN_NAME="$(python3 -c "import json;v=json.load(open('.claude-plugin/plugin.json')).get('name');v=v.strip() if isinstance(v,str) else v;assert isinstance(v,str) and v and '\n' not in v, 'name must be a single non-empty line';print(v)")" || {
+            echo "::error::plugin.json in $REPO_NAME is unreadable, has no 'name' field, or its 'name' is not a non-empty string — refusing to notify the marketplace with a wrong plugin name." >&2
+            exit 1
+          }
+          printf 'name=%s\n' "$PLUGIN_NAME" >> "$GITHUB_OUTPUT"
           printf 'ref=%s\n'  "$REF_SHA"   >> "$GITHUB_OUTPUT"
 
       - name: Trigger marketplace update

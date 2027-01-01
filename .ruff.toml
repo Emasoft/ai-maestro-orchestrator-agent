@@ -1,0 +1,14 @@
+# Canonical ruff configuration (CPV issue #254). Read by BOTH the local gate
+# (ruff discovers .ruff.toml) and CI's Mega-Linter (PYTHON_RUFF_CONFIG_FILE).
+# Do not edit: the canonical-pipeline drift check compares this file byte for byte.
+line-length = 120
+# The canonical git hooks are POSIX shell (#!/usr/bin/env sh), not Python, so ruff
+# must not parse them: adding git-hooks/pre-push to ruff's file set made
+# `ruff check --config .ruff.toml .` fail on the sh hook (issue #272).
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+"tests/*.py" = ["E402"]

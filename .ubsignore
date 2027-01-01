@@ -1,0 +1,7 @@
+# CPV canon: folders that never ship and that UBS does not already skip.
+# Shipped code, .github and .claude stay scanned. A false positive in shipped
+# code is fixed in the code, or marked on its line with a scoped ubs:ignore.
+/*_dev
+/.trashcan
+/.janitor
+/reports

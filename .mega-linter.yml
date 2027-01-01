@@ -26,17 +26,25 @@ ENABLE_LINTERS:
 # Lint job on FPs that are unfixable in the working tree. Secrets are already
 # covered by publish.py's TruffleHog gate (with a public-info allowlist).
 
-# Exclude paths — single-quoted YAML scalar so regex \. is read literally
-# (double-quoted YAML treats \. as an invalid escape and yamllint rejects it).
-# Test FIXTURES are excluded for EVERY language Mega-Linter runs: fixtures are
-# deliberately-malformed sample data used to exercise the plugin's own
-# validators/tests, so linting them would "fix" the very defects the tests rely
-# on. Covers tests/fixtures, test/fixtures, spec/fixtures, __fixtures__ (JS),
-# testdata (Go), and a bare fixtures/ dir.
-FILTER_REGEX_EXCLUDE: '(tests_dev/|docs_dev/|scripts_dev/|samples_dev/|examples_dev/|builds_dev/|downloads_dev/|libs_dev/|llm_externalizer_output/|\.claude/|\.tldr/|tests?/fixtures/|spec/fixtures/|__fixtures__/|testdata/|fixtures/)'
+# #257 item 5: NO FILTER_REGEX_EXCLUDE. Everything git-tracked is linted, no exceptions.
+# The old list (dev dirs, .claude/, .tldr/, test fixtures) excluded content that
+# plugins DO track (e.g. .claude/project/memory/, fixture files). Untracked paths
+# need no entry: CI lints a clean checkout (gitignored dev dirs such as reports_dev/
+# never exist there; tracked reports/ IS linted), and IGNORE_GITIGNORED_FILES defaults
+# to true (megalinter docs/configuration.md:
+# "MegaLinter will skip files ignored by git using .gitignore file").
 
-# Python settings
-PYTHON_RUFF_ARGUMENTS: "--select=E,F,W,I --ignore=E501"
+# #254: PYTHON_RUFF and PYTHON_BANDIT read CPV-authored config files that sit at the
+# repo root (.ruff.toml, .bandit.yml) and are byte-compared by the canonical-pipeline
+# drift check, so a plugin cannot weaken them. Without these keys Mega-Linter used its
+# OWN defaults (ruff line-length 88, bandit with no test-assert rule), which disagreed
+# with the local publish gate and failed CI on the canon files themselves.
+# PYTHON_RUFF_ARGUMENTS is deliberately absent: the rule selection lives in .ruff.toml
+# so CI and the local gate read ONE source.
+PYTHON_RUFF_CONFIG_FILE: .ruff.toml
+PYTHON_RUFF_RULES_PATH: .
+PYTHON_BANDIT_CONFIG_FILE: .bandit.yml
+PYTHON_BANDIT_RULES_PATH: .
 PYTHON_MYPY_ARGUMENTS: "--ignore-missing-imports"
 
 # Copy-paste detection — allow up to 5% duplication (0% is too strict for plugins)
@@ -49,8 +57,12 @@ REPOSITORY_CHECKOV_ARGUMENTS: "--skip-check CKV2_GHA_1"
 # Single-quoted so the regex \. is read literally by yamllint.
 MARKDOWN_MARKDOWNLINT_FILTER_REGEX_EXCLUDE: 'CHANGELOG\.md'
 
-# Spell check — single-quoted so the regex \. is read literally by yamllint.
-SPELL_CSPELL_FILTER_REGEX_EXCLUDE: '(uv\.lock|\.json)'
+# Spell check (#257 item 5). cspell is a STYLE tool: it may skip only the package-manager
+# lock files CPV's own canon creates, by EXACT filename (hash/package-name noise,
+# never authored prose). NO directory or extension pattern: the old "(uv.lock|.json)"
+# regex skipped every tracked JSON file (plugin.json, hooks.json...). Single-quoted so the
+# regex \. is read literally by yamllint.
+SPELL_CSPELL_FILTER_REGEX_EXCLUDE: '(^|/)(uv\.lock|package-lock\.json)$'
 
 # Disable reporters that create PR comments (we handle that ourselves).
 # Issue #29 (v2.97.0): the deprecated DISABLE_REPORTERS list form fails
