@@ -81,6 +81,10 @@ def _write_orchestrator_loop(cwd: Path) -> Path:
         "iteration: 0\n"
         "max_iterations: 100\n"
         "check_github: false\n"  # never shell out to gh in tests
+        # amoa_setup_orchestrator_loop.py always writes both fields, and the hook
+        # only updates fields that are already present.
+        "verification_mode: false\n"
+        "verification_remaining: 0\n"
         "---\nbody\n",
         encoding="utf-8",
     )
@@ -144,6 +148,23 @@ def test_allows_exit_when_all_complete(tmp_path):
     # And concretely: there is no block decision.
     if parsed is not None:
         assert parsed.get("decision") != "block"
+
+
+def test_verification_loops_are_numbered_one_to_four_then_exit(tmp_path):
+    """Each fire shows the next loop number, and the fifth fire allows exit.
+
+    Regression: the second fire used to repeat "loop 1".
+    """
+    _write_orchestrator_loop(tmp_path)
+    _write_plan_phase(tmp_path, complete=True)
+    for loop in (1, 2, 3, 4):
+        code, parsed, out, err = run_stop_hook(tmp_path)
+        assert code == 0 and parsed is not None, f"loop {loop}: {out!r} {err!r}"
+        assert parsed["decision"] == "block"
+        assert f"loop {loop} of 4" in parsed["reason"].lower()
+    code, parsed, out, err = run_stop_hook(tmp_path)
+    assert code == 0, err
+    assert parsed is None or parsed.get("decision") != "block"
 
 
 def test_malformed_stdin_is_fail_safe(tmp_path):

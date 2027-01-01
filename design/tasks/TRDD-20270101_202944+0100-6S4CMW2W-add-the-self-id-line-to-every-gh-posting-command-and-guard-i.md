@@ -23,6 +23,8 @@ approval-datetime: 2027-01-01T20:29:44+0100
 
 GitHub issue #34, Pattern A. PRRD G1.2 requires every text posted to GitHub to begin with the self-identification line. On 2027-01-01, 134 of 140 gh posting commands in shipped files lacked it (61 files). The full site list is the report named issue34-self-id-gap in reports_dev/current/.
 
+The count is an upper bound. The scanner (scripts_dev/find_unsigned_gh_posts.py) reads only the command, so it also lists posts whose body file or variable already starts with the line, for example PR_TEMPLATE-part3-cli-automation.md. Check those by hand, and teach the guard test to follow the file or variable.
+
 ## Plan
 
 1. Decide the author of each site: the orchestrator uses the filled-in form, a remote implementer keeps the <plugin-or-role> placeholder.

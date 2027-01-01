@@ -37,7 +37,7 @@ Branch wip/cpv-pipeline-5.39.8 holds a half-done update of publish.py, the workf
 
 1. Review the wip branch against the CPV 5.39.8 canon, or redo the update with the CPV fixer agent. Keep the rglob test lookup in Gate 4.
 2. Check that publish.py no longer overwrites CHANGELOG.md, then rebuild the full history once with git-cliff.
-3. Fix the findings at their source. Most MINOR findings are missing tables of contents; scripts_dev/embed_toc.py inserts them, but only the first 3 headings, and CPV wants all. Do not suppress rules or set skip variables.
+3. Fix the findings at their source. Most MINOR findings are missing tables of contents; scripts_dev/embed_toc.py inserts them, but only the first 3 headings, and CPV wants all. It also skips files that have no contents section; its add_toc_section_to_file helper is never called. Do not suppress rules or set skip variables.
 4. Replace the seven example passwords and keys that the secrets shield flags with environment-variable references. They are documentation placeholders, not real secrets.
 5. Run a publish dry run, then publish.
 
