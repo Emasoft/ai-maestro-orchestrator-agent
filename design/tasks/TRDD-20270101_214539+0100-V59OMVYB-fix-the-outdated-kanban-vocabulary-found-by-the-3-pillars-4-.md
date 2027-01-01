@@ -23,7 +23,7 @@ approval-datetime: 2027-01-01T21:45:39+0100
 
 Two audits of 2026-10-01 list places where skills and docs still teach old column names or illegal transitions. Spot checks on 2027-01-01 found these still open: the 8-column board, merge-release and done, status:ready in 9 files, status:confirmed, and backburner to dev. The other findings were not rechecked.
 
-Evidence, with file and line for each finding: the two files in reports/three-pillars/.
+Evidence, with file and line for each finding: the two 3pillars-v400 files in reports_dev/current/.
 
 ## Plan
 

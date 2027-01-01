@@ -21,7 +21,7 @@ approval-datetime: 2027-01-01T20:29:44+0100
 
 # Add the self-ID line to every gh posting command and guard it
 
-GitHub issue #34, Pattern A. PRRD G1.2 requires every text posted to GitHub to begin with the self-identification line. On 2027-01-01, 134 of 140 gh posting commands in shipped files lacked it (61 files). The full site list is the report named issue34-self-id-gap in reports/orchestrator/.
+GitHub issue #34, Pattern A. PRRD G1.2 requires every text posted to GitHub to begin with the self-identification line. On 2027-01-01, 134 of 140 gh posting commands in shipped files lacked it (61 files). The full site list is the report named issue34-self-id-gap in reports_dev/current/.
 
 ## Plan
 

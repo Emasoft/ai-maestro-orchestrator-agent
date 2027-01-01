@@ -26,7 +26,7 @@ main holds work that is newer than release v1.13.15. scripts/publish.py cannot r
 ## Why the release is blocked
 
 - publish.py pins CPV v5.8.0. Under uvx that version aborts with a false integrity manifest mismatch (CPV issues 243, 258, 261, fixed in v5.33.1).
-- CPV v5.39.8 passes its integrity check. On commit 7688c99 it reported 11 MAJOR, 37 MINOR and 5 NIT. The list is reports_dev/cpv-findings/20270101-cpv-5.39.8-findings.txt.
+- CPV v5.39.8 passes its integrity check. On commit 7688c99 it reported 11 MAJOR, 37 MINOR and 5 NIT. The list is reports_dev/current/20270101-cpv-5.39.8-findings.txt.
 - Lint, mypy and 212 tests passed on commit 7688c99.
 
 ## Unfinished work

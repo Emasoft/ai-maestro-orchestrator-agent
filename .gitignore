@@ -65,7 +65,12 @@ llm_externalizer_output/
 # Dev folders (NEVER PUBLISH - development artifacts only)
 # Wildcard pattern catches all: docs_dev, scripts_dev, tests_dev, samples_dev,
 # examples_dev, downloads_dev, libs_dev, builds_dev, etc.
-*_dev/
+# Exceptions: the few current files the open task cards need. Redact before adding.
+**/*_dev/*
+!/docs_dev/official-documentation-links.md
+!/reports_dev/current/
+!/scripts_dev/embed_toc.py
+!/scripts_dev/find_unsigned_gh_posts.py
 
 # Rust
 target/
@@ -82,10 +87,8 @@ Cargo.lock
 .git-cliff-release-notes.md
 
 # Agent/skill reports — may contain private paths, tokens, internal notes.
-# Ignored by default. Only current, redacted files are tracked, each added by
-# name with `git add -f`. The same holds for the *_dev/ folders.
+# Never commit. Reports that open cards need go to reports_dev/current/.
 /reports/
-/reports_dev/
 
 # Added by CPV standardize
 .coverage
@@ -94,3 +97,4 @@ id_rsa*
 *.pem
 *.key
 # <<< ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) <<<
+/.trashcan/
