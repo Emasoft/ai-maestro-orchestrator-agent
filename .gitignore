@@ -82,9 +82,15 @@ Cargo.lock
 .git-cliff-release-notes.md
 
 # Agent/skill reports — may contain private paths, tokens, internal notes.
-# Never commit (per ~/.claude/rules/agent-reports-location.md).
+# Ignored by default. Only current, redacted files are tracked, each added by
+# name with `git add -f`. The same holds for the *_dev/ folders.
 /reports/
 /reports_dev/
 
 # Added by CPV standardize
 .coverage
+# >>> ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) >>>
+id_rsa*
+*.pem
+*.key
+# <<< ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) <<<
